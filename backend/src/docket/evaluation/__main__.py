@@ -25,7 +25,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     run.add_argument("--dataset", type=Path, default=runner.DEFAULT_SCENARIOS)
     run.add_argument("--json", type=Path, help="also write the full reports as JSON")
+    ocr = sub.add_parser("ocr", help="end-to-end accuracy with real Tesseract OCR (no database)")
+    ocr.add_argument("--json", type=Path, help="write the report as JSON")
     args = parser.parse_args(argv)
+    if args.command == "ocr":
+        from docket.evaluation import ocr_real
+
+        report = ocr_real.evaluate()
+        if args.json:
+            args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(json.dumps({k: v for k, v in report.items() if k != "disclaimer"}, indent=2))
+        return 0
     reports = {}
     with get_sessionmaker().begin() as s:
         if args.suite in ("classification", "all"):

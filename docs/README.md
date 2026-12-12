@@ -8,6 +8,7 @@ Start with the [project README](../README.md) for prerequisites, quick start and
 |---|---|
 | [Demo walkthrough](guides/demo-walkthrough.md) | The full flow from upload to delivery and recovery, with recorded output, a script and console screenshots |
 | [API usage](guides/api-usage.md) | Auth, errors, correlation IDs, pagination, 202 semantics, idempotency, concurrency, with curl examples |
+| [Real OCR evaluation](evaluation/ocr-real.md) | End-to-end accuracy with Tesseract on degraded synthetic scans, and what it does not show |
 | [Deployment](guides/deployment.md) | Single-host HTTPS deploy with Docker Compose and Caddy, OIDC, secrets, backups and restore |
 | [Authentication and roles](guides/auth-and-roles.md) | Local tokens, seeded users, roles, tenants, what is audited |
 | [Failure laboratory](guides/failure-lab.md) | Driving partner faults and seeing how Docket classifies, retries, dead-letters and replays |

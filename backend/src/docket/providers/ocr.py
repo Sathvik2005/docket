@@ -55,7 +55,13 @@ class TesseractOcr:
     def _engine_version(self) -> str:
         try:
             out = subprocess.run(  # noqa: S603
-                [self.cmd, "--version"], capture_output=True, text=True, timeout=10, check=False
+                [self.cmd, "--version"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+                check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise ProviderError("tesseract could not be started") from exc
@@ -74,6 +80,8 @@ class TesseractOcr:
                     [self.cmd, path, "stdout", "-l", self.lang, "--psm", "6", "tsv"],
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     timeout=self.timeout_s,
                     check=False,
                 )

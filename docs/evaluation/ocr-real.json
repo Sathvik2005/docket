@@ -1,0 +1,85 @@
+{
+  "dataset": "claim-form-ocr-tesseract",
+  "engine": "tesseract-v5.5.3.20260724",
+  "forms_per_kind": 6,
+  "overall_exact": {
+    "value": 0.7625,
+    "numerator": 183,
+    "denominator": 240
+  },
+  "by_degradation": {
+    "clean": {
+      "fields": 48,
+      "exact": 48,
+      "wrong_value": 0,
+      "exact_rate": 1.0
+    },
+    "blur": {
+      "fields": 48,
+      "exact": 48,
+      "wrong_value": 0,
+      "exact_rate": 1.0
+    },
+    "noise": {
+      "fields": 48,
+      "exact": 1,
+      "wrong_value": 15,
+      "exact_rate": 0.021
+    },
+    "skew": {
+      "fields": 48,
+      "exact": 48,
+      "wrong_value": 0,
+      "exact_rate": 1.0
+    },
+    "low_resolution": {
+      "fields": 48,
+      "exact": 38,
+      "wrong_value": 1,
+      "exact_rate": 0.792
+    }
+  },
+  "by_field": {
+    "claim_reference": {
+      "value": 0.7667,
+      "numerator": 23,
+      "denominator": 30
+    },
+    "policy_reference": {
+      "value": 0.7,
+      "numerator": 21,
+      "denominator": 30
+    },
+    "claimant_name": {
+      "value": 0.8,
+      "numerator": 24,
+      "denominator": 30
+    },
+    "incident_date": {
+      "value": 0.8333,
+      "numerator": 25,
+      "denominator": 30
+    },
+    "date_reported": {
+      "value": 0.8,
+      "numerator": 24,
+      "denominator": 30
+    },
+    "loss_type": {
+      "value": 0.8,
+      "numerator": 24,
+      "denominator": 30
+    },
+    "claim_amount": {
+      "value": 0.6,
+      "numerator": 18,
+      "denominator": 30
+    },
+    "currency": {
+      "value": 0.8,
+      "numerator": 24,
+      "denominator": 30
+    }
+  },
+  "disclaimer": "End-to-end evaluation with a real OCR engine (Tesseract).\n\nClaim forms are rendered as page images (a scalable font, 150 dpi-like size), degraded the way\nscans are (blur, noise, skew, low resolution), read by Tesseract, and run through the label\nextractor. Ground truth is the generator's input. Unlike the fixture datasets, nothing here is\nshortcut by a fixture reader, so this measures how real OCR errors reach the extracted fields.\n\nIt is still synthetic: the forms use the template the extractor was written for, and the\ndegradations are ones we chose. It says how much OCR noise the pipeline tolerates, not how it\nwould do on a customer's real scans. Run: ``python -m docket.evaluation ocr``.\n"
+}
