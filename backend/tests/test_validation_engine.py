@@ -3,10 +3,10 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
-from intakeflow.schemas.defaults import DEFAULT_SCHEMAS
-from intakeflow.schemas.spec import SchemaSpec
-from intakeflow.validation.engine import validate
-from intakeflow.validation.normalize import parse_date, parse_money
+from docket.schemas.defaults import DEFAULT_SCHEMAS
+from docket.schemas.spec import SchemaSpec
+from docket.validation.engine import validate
+from docket.validation.normalize import parse_date, parse_money
 
 CLAIM = SchemaSpec.model_validate(DEFAULT_SCHEMAS[0])
 RECEIVED = date(2026, 10, 26)

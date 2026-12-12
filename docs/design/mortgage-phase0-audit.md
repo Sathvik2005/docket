@@ -1,6 +1,6 @@
 # Mortgage evolution: Phase 0 audit and migration plan
 
-Source plan: `IntakeFlow_Mortgage_Operations_Intelligence_Architecture.md` (repo root).
+Source plan: `Docket_Mortgage_Operations_Intelligence_Architecture.md` (repo root).
 Scope of this document: Phases 0 and 1 only. Fine-tuning (Phase 6) is deferred.
 
 ## 1. What exists and is reusable as-is
@@ -26,7 +26,7 @@ Scope of this document: Phases 0 and 1 only. Fine-tuning (Phase 6) is deferred.
 - `integrations/contract.py`, `delivery/service.py` (`claim_payload`), `partner_sim/`: the partner
   contract is a claim submission. Mortgage delivery needs its own contract. **Phase 4/5.**
 - Domain wording (`claim`, `claimant`, `incident`) in validation messages, demo data and docs.
-- Config/names: product is already "IntakeFlow"; no rename required.
+- Config/names: product is already "Docket"; no rename required.
 
 ## 3. Compatibility plan
 

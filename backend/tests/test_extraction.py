@@ -7,16 +7,16 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow import synthetic
-from intakeflow.core.db import get_engine, get_sessionmaker
-from intakeflow.documents.models import Document, ProcessingAttempt
-from intakeflow.extraction.extractor import LabelExtractor
-from intakeflow.extraction.models import ExtractionResult
-from intakeflow.processing import pipeline
-from intakeflow.providers.text import FixtureImageOcr, Line, PageText, PdfTextLayer
-from intakeflow.schemas.defaults import DEFAULT_SCHEMAS
-from intakeflow.schemas.spec import SchemaSpec
-from intakeflow.worker import drain
+from docket import synthetic
+from docket.core.db import get_engine, get_sessionmaker
+from docket.documents.models import Document, ProcessingAttempt
+from docket.extraction.extractor import LabelExtractor
+from docket.extraction.models import ExtractionResult
+from docket.processing import pipeline
+from docket.providers.text import FixtureImageOcr, Line, PageText, PdfTextLayer
+from docket.schemas.defaults import DEFAULT_SCHEMAS
+from docket.schemas.spec import SchemaSpec
+from docket.worker import drain
 
 from . import fixtures
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, login

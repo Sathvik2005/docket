@@ -23,7 +23,7 @@ Last updated: Milestone 16 (evaluation and final audit), 2026-10-26.
 
 | # | Rule | Evidence | Status |
 |---|---|---|---|
-| E1 | No hardcoded secrets | `core/config.py` requires `INTAKEFLOW_AUTH_SECRET`, rejects `change-me*` (`test_placeholder_secret_is_refused`); `.env` git-ignored; `.env.example` placeholders only | PASS |
+| E1 | No hardcoded secrets | `core/config.py` requires `DOCKET_AUTH_SECRET`, rejects `change-me*` (`test_placeholder_secret_is_refused`); `.env` git-ignored; `.env.example` placeholders only | PASS |
 | E2 | Validate untrusted input at boundaries | Pydantic request models; `test_validation_errors_do_not_echo_input`; correlation header validated (`test_malformed_correlation_id_is_replaced`) | PASS (for M02 endpoints) |
 | E3 | Transactions for related state changes | `core/db.get_session` commits/rolls back per request; role change + its audit row share one transaction (`api/users.set_roles`) | PASS (for M03 writes) |
 | E4 | UTC internally, documented | `core/clock.utcnow`, session `timezone=UTC`, README §Conventions | PASS |
@@ -38,7 +38,7 @@ Last updated: Milestone 16 (evaluation and final audit), 2026-10-26.
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| FastAPI app | `backend/src/intakeflow/main.py` | PASS |
+| FastAPI app | `backend/src/docket/main.py` | PASS |
 | React + TS frontend | `frontend/`; `npm run build` succeeds; 3 vitest tests | PASS |
 | Postgres + Redis in Compose | `docker-compose.yml`; both services reached `healthy` with `docker compose up -d postgres redis` | PASS |
 | Env vars + safe example file | `.env.example`, README config table | PASS |
@@ -92,7 +92,7 @@ Last updated: Milestone 16 (evaluation and final audit), 2026-10-26.
 | Failed processing preserves diagnostics | attempt `error_code`, `error_detail_safe`, `stage_reached` | `test_permanent_failure_is_visible_and_not_retried` | PASS |
 | Reprocessing doesn't erase outputs/audit | append-only attempts, lifecycle, audit | `test_failed_reprocessing_preserves_earlier_success` | PASS |
 | Unsupported format / empty / malformed / oversized | validation | `test_invalid_uploads_create_nothing`, `test_oversized_upload` | PASS |
-| Worker process runs | `python -m intakeflow.worker` | `test_worker_process_starts_and_drains`; live run: 3 uploads processed within 300 ms each | PASS |
+| Worker process runs | `python -m docket.worker` | `test_worker_process_starts_and_drains`; live run: 3 uploads processed within 300 ms each | PASS |
 
 ## Final audit (Prompt 16, 2026-10-26)
 
@@ -133,7 +133,7 @@ All commands were run on 2026-10-26 on the commit that merges M16.
 | Lint and format | `ruff check`, `ruff format --check` clean (186 files) |
 | Type check | `mypy` strict, no issues (122 source files) |
 | Migrations | upgrade from empty OK; `alembic check` no drift |
-| Generated docs current | `python -m intakeflow.docsgen --check` exit 0 |
+| Generated docs current | `python -m docket.docsgen --check` exit 0 |
 | Frontend | eslint clean, `tsc` clean, 78 vitest passed, `vite build` OK |
 | Hosted CI | NOT VERIFIED: the workflow is defined (backend, frontend, compose), but there is no GitHub repository to run it |
 
@@ -156,7 +156,7 @@ All commands were run on 2026-10-26 on the commit that merges M16.
 
 ## Milestone 15 acceptance criteria (API contract, documentation, developer experience)
 
-Evidence run 2026-10-26: fresh database `intakeflow_demo` migrated from empty and seeded, API and worker started from the documented commands, `scripts/demo-walkthrough.sh` run to completion (exit 0, recorded output in the walkthrough). Backend suite 522 passed; ruff, ruff format and mypy (121 files) clean; frontend 78 vitest passed, lint and build clean.
+Evidence run 2026-10-26: fresh database `docket_demo` migrated from empty and seeded, API and worker started from the documented commands, `scripts/demo-walkthrough.sh` run to completion (exit 0, recorded output in the walkthrough). Backend suite 522 passed; ruff, ruff format and mypy (121 files) clean; frontend 78 vitest passed, lint and build clean.
 
 | Requirement | Evidence | Status |
 |---|---|---|
@@ -165,14 +165,14 @@ Evidence run 2026-10-26: fresh database `intakeflow_demo` migrated from empty an
 | Pagination, idempotency, async (202) semantics, concurrency | [guides/api-usage.md](guides/api-usage.md); every example run live with its real response | PASS |
 | Error codes | [reference/error-codes.md](reference/error-codes.md): 65 codes scanned from the source (AST), with statuses and titles | PASS |
 | Endpoints organised around the listed resources | All 15 listed resources exist. `/webhooks/{partner_slug}` uses the slug, `/reviews/{task_id}` the task. No duplicate operations. Design 04 table aligned with the code (integrations is read-only; resolve and reconciliation runs/findings rows added) | PASS |
-| Docs cannot drift from code | `python -m intakeflow.docsgen --check`; `tests/test_docs_current.py` fails when any generated file is stale; generation pinned to the local surface, independent of the shell's environment | PASS |
+| Docs cannot drift from code | `python -m docket.docsgen --check`; `tests/test_docs_current.py` fails when any generated file is stale; generation pinned to the local surface, independent of the shell's environment | PASS |
 | README with prerequisites and quick start | `README.md` (status, docs index, commands, worker now consumes all queues by default) | PASS |
 | Architecture, document lifecycle, integration-event lifecycle diagrams | Mermaid in [design 02](design/02-architecture-and-lifecycles.md) | PASS |
 | Entity relationship diagram | Mermaid `erDiagram` in [design 03](design/03-data-model.md) | PASS |
-| API usage examples, realistic curl, synthetic fixtures | [guides/api-usage.md](guides/api-usage.md); `python -m intakeflow.demo samples` (5 synthetic files) and `demo sign` (HMAC headers, secret from env) | PASS |
-| Configuration reference | [reference/configuration.md](reference/configuration.md): every field of the three settings classes with default, constraints and meaning (from code comments), plus variables read by name; checked that every `INTAKEFLOW_*` name in the code is listed | PASS |
+| API usage examples, realistic curl, synthetic fixtures | [guides/api-usage.md](guides/api-usage.md); `python -m docket.demo samples` (5 synthetic files) and `demo sign` (HMAC headers, secret from env) | PASS |
+| Configuration reference | [reference/configuration.md](reference/configuration.md): every field of the three settings classes with default, constraints and meaning (from code comments), plus variables read by name; checked that every `DOCKET_*` name in the code is listed | PASS |
 | Test and lint commands | README "Tests, lint, type checks" | PASS |
-| Failure laboratory guide | [guides/failure-lab.md](guides/failure-lab.md): every fault mode, its classified outcome, IntakeFlow's response and the test that proves it | PASS |
+| Failure laboratory guide | [guides/failure-lab.md](guides/failure-lab.md): every fault mode, its classified outcome, Docket's response and the test that proves it | PASS |
 | Troubleshooting guide | [guides/troubleshooting.md](guides/troubleshooting.md) | PASS |
 | Threat model and security assumptions | [design 06](design/06-threat-model-and-failure-modes.md), new "Security assumptions" section; F11 corrected (per-partner token bucket is not built) | PASS |
 | Known limitations | [known-limitations.md](known-limitations.md) | PASS |
@@ -194,7 +194,7 @@ Evidence: `backend/tests/delivery/test_observability.py` (18 tests) and the runs
 | Field-level extraction accuracy | `evaluation/fields.py` (claim-form-fields v1) | same; `test_field_evaluation_is_deterministic` | PASS (easy dataset; harder variants in M16) |
 | Usage and cost with versioned pricing; actual vs estimated vs synthetic kept apart | `usage/` (`provider_usage_records`, pricing file) | `test_local_providers_record_synthetic_usage_with_no_charge`, `test_provider_reported_usage_is_actual_and_priced_from_the_versioned_file`, `test_usage_is_recorded_for_failed_attempts_too`, `test_invalid_pricing_files_are_rejected` | PASS |
 | No fabricated cost or simulated usage presented as a bill | `local_no_charge` and `no_pricing` bases, labelled estimates | same | PASS |
-| Configurable alert thresholds | `INTAKEFLOW_ALERT_*`, `alerts[]` | `test_alerts_use_configurable_thresholds` | PASS (evaluated on read; no notifications) |
+| Configurable alert thresholds | `DOCKET_ALERT_*`, `alerts[]` | `test_alerts_use_configurable_thresholds` | PASS (evaluated on read; no notifications) |
 | Structured logs, redaction, bounded log payload sizes | `core/logging.py` | `test_redact_masks_sensitive_keys_bearer_tokens_and_bounds_sizes`, `test_full_workflow_logs_carry_no_secrets_or_claim_values` | PASS |
 | Safe error responses | `core/errors.py` (no input echo) | `test_validation_errors_do_not_echo_submitted_values` | PASS |
 | Delivery detail: redacted payload, operator actions and audit history (Prompt 11) | `api/deliveries.get_delivery` | `test_delivery_detail_masks_personal_fields_and_shows_history` | PASS |
@@ -354,7 +354,7 @@ Evidence: `backend/tests/partner_sim/` (67 tests), run against the compose Postg
 
 ## Track A: six-decision classification engine (Prompt 05 classification part)
 
-Pure library `backend/src/intakeflow/classification/`, profiles `backend/profiles/`, catalog `backend/catalog/`, scenarios `backend/tests/scenarios/`. Evidence is the cited test passing on 2026-10-26 (104 classification tests; full backend suite 129 passed). PASS means verified on synthetic fixtures written by the same author as the rules, not production accuracy.
+Pure library `backend/src/docket/classification/`, profiles `backend/profiles/`, catalog `backend/catalog/`, scenarios `backend/tests/scenarios/`. Evidence is the cited test passing on 2026-10-26 (104 classification tests; full backend suite 129 passed). PASS means verified on synthetic fixtures written by the same author as the rules, not production accuracy.
 
 | # | Requirement (contract / doc 05, 05a, 08) | Code | Tests | Status |
 |---|---|---|---|---|
@@ -379,7 +379,7 @@ Pure library `backend/src/intakeflow/classification/`, profiles `backend/profile
 | A19 | Identifiers masked in evidence and output | `evidence.mask` | `test_identifiers_are_masked_in_evidence_refs`, `test_no_raw_identifiers_in_the_inventory` | PASS |
 | A20 | Embedded instructions are data only, reported | evidence `_INSTRUCTION` | CLS-0022 | PASS |
 | A21 | Scenario harness: data-only scenarios, partial expectations, one test ID each, scored by edge-case ID | `scenarios.py`, `tests/classification/test_scenarios.py` | 28 scenarios pass; `test_catalog.py` | PASS |
-| A22 | Eval: eight metrics + AMBIGUOUS rate, hold rate, silent-wrong rate, dataset version/size, disclaimer | `eval.py`, `python -m intakeflow.classification eval classify` | `test_eval.py` | PASS |
+| A22 | Eval: eight metrics + AMBIGUOUS rate, hold rate, silent-wrong rate, dataset version/size, disclaimer | `eval.py`, `python -m docket.classification eval classify` | `test_eval.py` | PASS |
 | A23 | Sealed test set never used for tuning | `sealed` flag supported | none exists yet | NOT VERIFIED (user's scenarios will be the first independent set) |
 | A24 | Incremental (chunked) processing with carried context | whole-package API only | none | NOT VERIFIED (not built) |
 
@@ -411,7 +411,7 @@ Scope: console shell and all 12 pages against the design contract (doc 04). Sinc
 | Distinguish processing/review/delivery states | `StatusBadge` per machine with text label; test sees "Review: Approved" and "Delivery: Retry scheduled" in one row | PASS |
 | Refresh after actions, handle stale data | every mutation refreshes; 409 `conflict_stale_version` reloads and explains (reprocess, field edit, partner tests) | PASS |
 | Server enforces authorization regardless of UI | permissions only hide controls (`can()`); 403 shown as refusal (reject test) | PASS for UI behaviour; server side is M03 |
-| No fake buttons / hardcoded live metrics; seeded data identified | every control calls a contract endpoint; mock responses carry `X-IntakeFlow-Data-Source: mock` and render a banner; live sections never show it (test + Chromium: 0 banners in live mode); production bundle checked for mock code (none) | PASS |
+| No fake buttons / hardcoded live metrics; seeded data identified | every control calls a contract endpoint; mock responses carry `X-Docket-Data-Source: mock` and render a banner; live sections never show it (test + Chromium: 0 banners in live mode); production bundle checked for mock code (none) | PASS |
 | Responsive, light/dark, contrast | M14 live run: all 14 routes at 1280px and 390px with 0px horizontal overflow (wide tables scroll inside a focusable region); axe-core 4.10 (WCAG 2.0/2.1 A and AA rules, including colour contrast) 0 violations on every route; dark theme screenshot | PASS |
 
 Known limitations (2026-10-26): the PDF preview iframe renders blank in headless Chromium (no PDF viewer), so preview was checked in tests only; partner configuration is read-only because the API has no partner write endpoints; contrast is covered by axe's automated check (0 violations), not a manual audit of every state; in vitest the multipart upload success path is answered without parsing the body (jsdom FormData), and the real multipart path is covered by the live upload runs.
@@ -422,7 +422,7 @@ Review wiring update (Track C, 2026-10-26, branch `track-c-review-wiring`): revi
 
 Events and partners wiring update (Track C, 2026-10-26, branch `track-c-events-wiring`): the event explorer, event detail, the failed-events list and the partner list follow the M08 API, and their mocks are deleted. The test stand-in `frontend/src/test/liveIntegrations.ts` follows the server rules (replay only dead-lettered with a retained payload, resolve dead-lettered or processed, version-guarded, payload only with `events:read_payload`). Vitest 61/61, lint, typecheck and build clean. Chromium against the real API and worker (`--queues processing,inbound`): real HMAC-signed webhooks gave 202 new, 200 duplicate, 401 forged, 401 stale timestamp, 409 conflict and a ping, all six shown in the explorer; a processed event was resolved with a reason. Replay of a dead-lettered event was checked in tests only; producing a dead letter live needs repeated processing failures. Fixed along the way: the overview no longer requests the review queue for users without `reviews:read` (it got 403 for integration operators).
 
-Delivery wiring update (Track C, 2026-10-26, branch `track-c-delivery-wiring`): the delivery list, DLQ, delivery detail and replay follow the M09 API, and the Settings failure lab uses the live `/demo/partner-status` and `/demo/partner-scenario` proxy. Their mocks are deleted; only operations metrics and reconciliation (M11/M12) remain mocked. The test stand-in `frontend/src/test/liveDeliveries.ts` follows the server rules (replay only dead-lettered and still approved, optional Idempotency-Key, 409 `not_replayable`/`not_eligible`, `deliveries:replay` permission, 404 when fault injection is off). Vitest 68/68, lint, typecheck and build clean. Chromium against the real API and worker (`INTAKEFLOW_DELIVERY_MAX_ATTEMPTS=3`): admin@ set the partner to outage in the failure lab and a claim was approved; the watch list showed the delivery retrying and then dead-lettered without a reload; the partner was switched back to success; integrations@ replayed it from the DLQ with a reason and the detail page polled until delivered. The partner recorded 2 claims from 8 requests (6 faults) and no duplicates. Commit-then-timeout with a 12 s delay (above the 10 s read timeout): attempt 1 unknown (ReadTimeout), attempt 2 success with the same key, the partner answered it as a replay, and no duplicate claim. Fixed along the way: the watch list only polled while a known delivery was in progress, so a delivery created afterwards never appeared; it now watches for 3 minutes after a scenario change and has a manual "Watch for 3 minutes" button. Screenshots: `/mnt/project-files/track-c/screenshots-live/` (`lab_watching.png`, `lab_dead_lettered.png`, `delivery_replayed.png`, `delivery_commit_then_timeout.png`).
+Delivery wiring update (Track C, 2026-10-26, branch `track-c-delivery-wiring`): the delivery list, DLQ, delivery detail and replay follow the M09 API, and the Settings failure lab uses the live `/demo/partner-status` and `/demo/partner-scenario` proxy. Their mocks are deleted; only operations metrics and reconciliation (M11/M12) remain mocked. The test stand-in `frontend/src/test/liveDeliveries.ts` follows the server rules (replay only dead-lettered and still approved, optional Idempotency-Key, 409 `not_replayable`/`not_eligible`, `deliveries:replay` permission, 404 when fault injection is off). Vitest 68/68, lint, typecheck and build clean. Chromium against the real API and worker (`DOCKET_DELIVERY_MAX_ATTEMPTS=3`): admin@ set the partner to outage in the failure lab and a claim was approved; the watch list showed the delivery retrying and then dead-lettered without a reload; the partner was switched back to success; integrations@ replayed it from the DLQ with a reason and the detail page polled until delivered. The partner recorded 2 claims from 8 requests (6 faults) and no duplicates. Commit-then-timeout with a 12 s delay (above the 10 s read timeout): attempt 1 unknown (ReadTimeout), attempt 2 success with the same key, the partner answered it as a replay, and no duplicate claim. Fixed along the way: the watch list only polled while a known delivery was in progress, so a delivery created afterwards never appeared; it now watches for 3 minutes after a scenario change and has a manual "Watch for 3 minutes" button. Screenshots: `/mnt/project-files/track-c/screenshots-live/` (`lab_watching.png`, `lab_dead_lettered.png`, `delivery_replayed.png`, `delivery_commit_then_timeout.png`).
 
 Operations wiring update (Track C, 2026-10-26, branch `track-c-ops-wiring`): the operations page and the overview metrics follow the M11 API, and the last mocks are deleted, so the dev mock layer is now empty. Metrics show the server's definition next to every number. The overview shows a subset and is hidden without `operations:read`. Reconciliation is queued with `POST /operations/reconciliation`, followed by polling until completed or failed, and a 409 `reconciliation_running` shows the active run instead of starting another. Findings are listed with severity, entity links, evidence, recommended action, seen count and resolution. The API returns open findings when no resolution is given, so the filter offers Open, Cleared and Auto resolved. The test stand-in `frontend/src/test/liveOperations.ts` follows these rules. Vitest 72/72, lint, typecheck and build clean. Chromium run against the real API and worker:
 
@@ -470,7 +470,7 @@ Checks: vitest 78/78, lint, typecheck and build clean.
 
 Checks: vitest 75/75, lint, typecheck and build clean.
 
-Chromium run against the real API and worker, after `python -m intakeflow.evaluation run` and a newly approved claim:
+Chromium run against the real API and worker, after `python -m docket.evaluation run` and a newly approved claim:
 - the trace showed 10 steps, no gaps and 2 correlation IDs;
 - one alert was firing (lowest partner availability, 30.4% against 95%, from earlier fault drills);
 - workflow rates showed their counts, for example upload acceptance 12 of 12;
@@ -492,7 +492,7 @@ Two `missing_outbox` findings for documents approved before M09 stayed open, whi
 
 ## Prompt 08: inbound webhooks and event normalization (Track D, 2026-10-26)
 
-Branch `track-d-webhooks`. Code: `backend/src/intakeflow/integrations/`, migration `d001` (after `0007`). Contract and operating guide: [docs/integrations/webhooks.md](integrations/webhooks.md). Tests: `backend/tests/integrations/` (56 tests). Full backend suite on the branch after merging main (M07): 451 passed; ruff, ruff format and mypy `--strict` clean.
+Branch `track-d-webhooks`. Code: `backend/src/docket/integrations/`, migration `d001` (after `0007`). Contract and operating guide: [docs/integrations/webhooks.md](integrations/webhooks.md). Tests: `backend/tests/integrations/` (56 tests). Full backend suite on the branch after merging main (M07): 451 passed; ruff, ruff format and mypy `--strict` clean.
 
 | Requirement | Code | Tests | Status |
 |---|---|---|---|
@@ -521,7 +521,7 @@ Branch `track-d-webhooks`. Code: `backend/src/intakeflow/integrations/`, migrati
 | Event explorer list/detail; replay gated by `events:replay` with reason | `router.events_router`, `service.replay` / `resolve` | `test_list_and_filter_events`, `test_events_require_permission`, `test_replay_requires_permission_and_reason`, `test_replay_requeues_and_preserves_history`, `test_replay_with_stale_version_is_409`, `test_concurrent_replays_only_one_wins`, `test_manual_resolution`, `test_other_tenant_cannot_see_events` | PASS |
 | Secrets not logged | logs carry slugs/IDs only | `test_secrets_and_signatures_are_not_logged`; live run: secret not in API log | PASS |
 | Migration round-trip and model registry | `d001` | `test_upgrade_downgrade_upgrade_on_empty_database`, `test_model_registry_covers_every_migrated_table` | PASS |
-| Live run | uvicorn with the three routers mounted + `python -m intakeflow.worker --once` on a fresh migrated, seeded database | new → 202 queued; same again → 200 duplicate; forged → 401; worker → `processed`/`created_document`, `delivery_count` 2 | PASS (scratch app; `main.py` mount pending merge) |
+| Live run | uvicorn with the three routers mounted + `python -m docket.worker --once` on a fresh migrated, seeded database | new → 202 queued; same again → 200 duplicate; forged → 401; worker → `processed`/`created_document`, `delivery_count` 2 | PASS (scratch app; `main.py` mount pending merge) |
 
 Edge-case IDs: Prompt 10 demonstration 5 ("same webhook arrives multiple times") is covered at the receipt and processing level by the dedupe tests above. The full end-to-end demonstration through delivery still needs M09.
 

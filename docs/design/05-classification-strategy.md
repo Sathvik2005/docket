@@ -124,7 +124,7 @@ Per page: identity decision, evidence refs, grade. Per transition: boundary deci
 
 ## Measurement
 
-`intakeflow eval classify --dataset fixtures/packages/v1` on a versioned, labelled synthetic package set reports, separately:
+`docket eval classify --dataset fixtures/packages/v1` on a versioned, labelled synthetic package set reports, separately:
 
 1. page identity accuracy, per-class precision/recall, confusion matrix (with `UNKNOWN`)
 2. boundary accuracy

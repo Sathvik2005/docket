@@ -1,6 +1,6 @@
 # Mortgage platform: security model and production readiness assessment
 
-Scope: Phases 1-5, 7 and 8 of `IntakeFlow_Mortgage_Operations_Intelligence_Architecture.md`.
+Scope: Phases 1-5, 7 and 8 of `Docket_Mortgage_Operations_Intelligence_Architecture.md`.
 Phase 6 (GPU fine-tuning, W&B, model registry) is **not built**. All data is synthetic.
 
 ## 1. Threat model (what the design defends against)
@@ -27,7 +27,7 @@ administrator authors rules and datasets but cannot approve them or decide revie
   without `mortgage_events:read_sensitive`.
 - Legal holds (`/mortgage/cases/{id}/legal-holds`, permission `legal:manage`) block closing a case
   and exclude it from retention review.
-- Retention: `INTAKEFLOW_RETENTION_CLOSED_CASE_DAYS` (default 2555) drives a **report only**
+- Retention: `DOCKET_RETENTION_CLOSED_CASE_DAYS` (default 2555) drives a **report only**
   (`/mortgage/retention/report`). Nothing is deleted: events, audit rows and dataset versions are
   append-only by design. A real archival/erasure procedure needs legal sign-off and is not built.
 - No data is sent to external experiment tracking: there is no W&B integration (Phase 6 not built).

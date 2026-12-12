@@ -7,15 +7,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-from intakeflow.core.clock import utcnow
-from intakeflow.core.config import get_settings
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.documents.models import DocumentVersion, ProcessingAttempt, StoredFile
-from intakeflow.jobs import queue
-from intakeflow.jobs.models import ProcessingJob
-from intakeflow.processing import handler, pipeline
-from intakeflow.storage.deps import storage_from_settings
-from intakeflow.worker import drain
+from docket.core.clock import utcnow
+from docket.core.config import get_settings
+from docket.core.db import get_sessionmaker
+from docket.documents.models import DocumentVersion, ProcessingAttempt, StoredFile
+from docket.jobs import queue
+from docket.jobs.models import ProcessingJob
+from docket.processing import handler, pipeline
+from docket.storage.deps import storage_from_settings
+from docket.worker import drain
 
 from .helpers import INTAKE, login
 from .test_documents import unique_pdf, upload
@@ -283,7 +283,7 @@ def test_worker_process_starts_and_drains(env: None) -> None:
     import sys
 
     result = subprocess.run(
-        [sys.executable, "-m", "intakeflow.worker", "--queues", "processing", "--once"],
+        [sys.executable, "-m", "docket.worker", "--queues", "processing", "--once"],
         env={**os.environ},
         capture_output=True,
         text=True,
@@ -298,7 +298,7 @@ def test_redis_wake_up_interrupts_the_poll_wait(env: None) -> None:
     import threading
     import time
 
-    from intakeflow.worker import wait_for_work
+    from docket.worker import wait_for_work
 
     def ring_soon() -> None:
         time.sleep(0.2)

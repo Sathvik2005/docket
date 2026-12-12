@@ -3,7 +3,7 @@ import { describeError, setAuthToken, setUnauthorizedHandler } from "../api/clie
 import { devToken, getMe } from "../api/endpoints";
 import type { Me } from "../api/types";
 
-const STORAGE_KEY = "intakeflow.devToken";
+const STORAGE_KEY = "docket.devToken";
 
 type AuthState =
   | { kind: "checking" }

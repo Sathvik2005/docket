@@ -101,7 +101,7 @@ export function DocumentDetailPage() {
       {doc.refreshError && <div role="alert" className="alert small">Refresh failed: {doc.refreshError}</div>}
       {resubmissionBlocked && (
         <p className="notice" role="status">
-          This claim was approved again after it had already been sent to the partner. IntakeFlow did not send it a second time: the partner keeps the first
+          This claim was approved again after it had already been sent to the partner. Docket did not send it a second time: the partner keeps the first
           submission. To change what the partner holds, send an amendment as a separate operation.
         </p>
       )}

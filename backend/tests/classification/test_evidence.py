@@ -1,7 +1,7 @@
-from intakeflow.classification.evidence import extract_page_evidence, mask
-from intakeflow.classification.models import IngestState, PageInput, WordBox
-from intakeflow.classification.policy import DEFAULT_POLICY
-from intakeflow.classification.profiles import ProfileSet
+from docket.classification.evidence import extract_page_evidence, mask
+from docket.classification.models import IngestState, PageInput, WordBox
+from docket.classification.policy import DEFAULT_POLICY
+from docket.classification.profiles import ProfileSet
 
 from .texts import invoice, j
 

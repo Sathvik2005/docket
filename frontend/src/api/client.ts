@@ -20,7 +20,7 @@ export class ApiError extends Error {
 
 /** "mock" only when the response carries the header the dev mock layer sets. Everything else is live. */
 export type DataSource = "live" | "mock";
-export const MOCK_SOURCE_HEADER = "x-intakeflow-data-source";
+export const MOCK_SOURCE_HEADER = "x-docket-data-source";
 
 export interface ApiResponse<T> {
   status: number;

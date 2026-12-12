@@ -1,5 +1,5 @@
 export type ThemePref = "system" | "light" | "dark";
-const KEY = "intakeflow.theme";
+const KEY = "docket.theme";
 
 /** Light unless the user chose otherwise: "system" is an explicit choice, not the default. */
 export function readTheme(): ThemePref {

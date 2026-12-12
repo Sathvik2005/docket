@@ -12,4 +12,4 @@ RUN uv sync --frozen --no-dev && useradd --system --uid 10001 app \
 USER app
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn --factory intakeflow.main:create_app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn --factory docket.main:create_app --host 0.0.0.0 --port 8000"]

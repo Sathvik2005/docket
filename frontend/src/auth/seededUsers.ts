@@ -1,4 +1,4 @@
-// Fictional users seeded by `python -m intakeflow.seed` (backend/src/intakeflow/seed.py).
+// Fictional users seeded by `python -m docket.seed` (backend/src/docket/seed.py).
 export const SEEDED_TENANT = "acme-insurance";
 export const SEEDED_USERS = [
   { email: "admin@acme.example", name: "Avery Admin", role: "Administrator" },

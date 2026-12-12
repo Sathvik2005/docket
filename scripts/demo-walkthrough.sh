@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# IntakeFlow demo walkthrough: Receive → Process → Validate → Review → Approve → Deliver →
+# Docket demo walkthrough: Receive → Process → Validate → Review → Approve → Deliver →
 # Observe → Recover, driven only through the public API with curl and jq.
 #
 # Needs a running API and worker in a local/test environment with the seed loaded, and
-# INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED=true (for the failure steps) and
-# INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET set to the API's value (for the webhook step).
+# DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED=true (for the failure steps) and
+# DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET set to the API's value (for the webhook step).
 # See docs/guides/demo-walkthrough.md. All data is synthetic.
 #
 #   API=http://localhost:8000/api/v1 scripts/demo-walkthrough.sh
@@ -75,7 +75,7 @@ REVIEWER=$(token reviewer@acme.example)
 OPS=$(token integrations@acme.example)
 ADMIN=$(token admin@acme.example)
 
-(cd "$HERE/backend" && uv run --quiet python -m intakeflow.demo samples "$SAMPLES" >/dev/null)
+(cd "$HERE/backend" && uv run --quiet python -m docket.demo samples "$SAMPLES" >/dev/null)
 scenario '{"mode":"success"}'
 
 step "1. Upload a synthetic claim form (202 = durably queued, not processed)"
@@ -151,10 +151,10 @@ call "$ADMIN" GET /demo/partner-status | jq -c --arg k "$KEY" \
   '{claims_at_partner_for_this_key: ([.receipts[] | select(.idempotency_key == $k)] | length), duplicate_external_document_ids}'
 
 step "7. Duplicate webhook: the same signed event twice is processed once"
-if [[ -n ${INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET:-} ]]; then
+if [[ -n ${DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET:-} ]]; then
   jq -c --arg e "evt_demo_$RUN" '.event_id = $e' "$SAMPLES/webhook-claim.json" > "$SAMPLES/webhook-$RUN.json"
   for n in 1 2; do
-    HDRS=$(cd "$HERE/backend" && uv run --quiet python -m intakeflow.demo sign \
+    HDRS=$(cd "$HERE/backend" && uv run --quiet python -m docket.demo sign \
       "$SAMPLES/webhook-$RUN.json" --event-id "evt_demo_$RUN" --format json)
     args=(); while read -r h; do args+=(-H "$h"); done < <(echo "$HDRS" | jq -r 'to_entries[] | "\(.key): \(.value)"')
     printf 'delivery %s → ' "$n"
@@ -163,7 +163,7 @@ if [[ -n ${INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET:-} ]]; then
   done
   call "$OPS" GET "/events?limit=5" | jq -c --arg e "evt_demo_$RUN" '[.items[] | select(.partner_event_id == $e) | .state]'
 else
-  echo "skipped: INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET is not set"
+  echo "skipped: DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET is not set"
 fi
 
 step "8. Retry exhaustion: the partner keeps failing, the delivery is dead-lettered"

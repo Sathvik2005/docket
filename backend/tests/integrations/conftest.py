@@ -15,14 +15,14 @@ from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
 SECRET = "whsec-test-" + "w" * 32
-SECRET_ENV = "INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET"
+SECRET_ENV = "DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET"
 SLUG = "northwind-broker"
 URL = f"/api/v1/webhooks/{SLUG}"
 
 
 @pytest.fixture
 def wh_env(env: None, monkeypatch: pytest.MonkeyPatch) -> None:
-    from intakeflow.integrations.settings import get_webhook_settings
+    from docket.integrations.settings import get_webhook_settings
 
     monkeypatch.setenv(SECRET_ENV, SECRET)
     get_webhook_settings.cache_clear()
@@ -32,7 +32,7 @@ def wh_env(env: None, monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def client(wh_env: None) -> Iterator[TestClient]:
-    from intakeflow.main import create_app
+    from docket.main import create_app
 
     app = create_app()
     with TestClient(app, raise_server_exceptions=False) as c:
@@ -92,7 +92,7 @@ def send(
     headers: dict[str, str] | None = None,
     url: str = URL,
 ) -> Any:
-    from intakeflow.integrations import signing
+    from docket.integrations import signing
 
     data = body if isinstance(body, bytes) else raw(body)
     eid = event_id if event_id is not None else (body["event_id"] if isinstance(body, dict) else "")
@@ -102,6 +102,6 @@ def send(
 
 
 def drain_inbound() -> int:
-    from intakeflow.worker import drain
+    from docket.worker import drain
 
     return drain("inbound")

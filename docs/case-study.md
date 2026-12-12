@@ -1,4 +1,4 @@
-# IntakeFlow: a technical case study
+# Docket: a technical case study
 
 ## The problem
 
@@ -8,7 +8,7 @@ A broker sends an insurance claim document. Someone has to read it, check it, fi
 - making sure a flaky downstream system never ends up with two claims, or with none;
 - being able to explain afterwards what happened to every document.
 
-IntakeFlow is a working, local, synthetic-data implementation of that workflow: Receive → Process → Validate → Review → Approve → Deliver → Observe → Recover. It runs with `docker compose up`, needs no paid APIs, and is demonstrated end to end by one script ([walkthrough](guides/demo-walkthrough.md)).
+Docket is a working, local, synthetic-data implementation of that workflow: Receive → Process → Validate → Review → Approve → Deliver → Observe → Recover. It runs with `docker compose up`, needs no paid APIs, and is demonstrated end to end by one script ([walkthrough](guides/demo-walkthrough.md)).
 
 ## Shape
 

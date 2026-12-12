@@ -1,6 +1,6 @@
 # Evaluation report (Prompt 16 B)
 
-Run on 2026-10-26 against a fresh database. Raw results: [results-2026-10-26.json](results-2026-10-26.json), produced by `python -m intakeflow.evaluation run --json`; the same runs are stored in `evaluation_runs` and shown by `GET /operations/metrics` and the console. Workflow figures come from the live run recorded in [walkthrough-run-2026-10-26.txt](walkthrough-run-2026-10-26.txt).
+Run on 2026-10-26 against a fresh database. Raw results: [results-2026-10-26.json](results-2026-10-26.json), produced by `python -m docket.evaluation run --json`; the same runs are stored in `evaluation_runs` and shown by `GET /operations/metrics` and the console. Workflow figures come from the live run recorded in [walkthrough-run-2026-10-26.txt](walkthrough-run-2026-10-26.txt).
 
 **Read this first.** Every dataset here is synthetic and was written by the team that wrote the rules being measured. The numbers describe these fixtures. They do not establish accuracy on real claim documents, and no claim of production accuracy should be made from them. Unit tests (522 passing) check behaviour; the figures below are a separate, empirical measurement.
 
@@ -91,7 +91,7 @@ These are single-machine numbers with 5 to 10 samples each. They show the system
 
 ```bash
 cd backend
-uv run python -m intakeflow.evaluation run --json results.json        # sections 1-3
+uv run python -m docket.evaluation run --json results.json        # sections 1-3
 API=http://localhost:8000/api/v1 ../scripts/demo-walkthrough.sh         # section 4 (see the walkthrough guide)
 ```
 

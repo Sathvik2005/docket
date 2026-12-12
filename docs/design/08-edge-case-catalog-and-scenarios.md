@@ -1,6 +1,6 @@
 # 08 — Edge-Case Catalogs and Scenario Testing
 
-Adapted from the owner's edge-case prompt-pack reference (mortgage) to IntakeFlow's insurance-claim setting. Goal: when the owner supplies a set of test scenarios, adding them is a data change (a scenario file plus fixture documents), never a code change, and every scenario is scored by its ID.
+Adapted from the owner's edge-case prompt-pack reference (mortgage) to Docket's insurance-claim setting. Goal: when the owner supplies a set of test scenarios, adding them is a data change (a scenario file plus fixture documents), never a code change, and every scenario is scored by its ID.
 
 ## One Document Profile per type drives everything
 
@@ -35,7 +35,7 @@ Fields left empty are reported as profile gaps rather than guessed.
 
 Every finding belongs to one pillar and carries evidence (source page + masked quote or visual cue), a grade with a reason, traceability (page IDs, document ID, rule ID) and a severity.
 
-| Pillar | Question | In IntakeFlow |
+| Pillar | Question | In Docket |
 |---|---|---|
 | 1 Identification | What is it, which instance/version? | Six-decision classification (doc 05) |
 | 2 Cross-verification | Does it agree with itself and the rest of the claim? | Cross-field and cross-document validation (M06) |
@@ -90,7 +90,7 @@ Expectations can be partial (only what the scenario is about is asserted). The h
 1. discovers every `scenario.yaml` (a pytest parametrization, so each scenario is its own test ID),
 2. runs the real pipeline in deterministic local mode,
 3. compares each asserted expectation and reports per scenario and per covered edge-case ID,
-4. aggregates the eight classification metrics and silent-wrong rate across all scenarios (`intakeflow eval scenarios`).
+4. aggregates the eight classification metrics and silent-wrong rate across all scenarios (`docket eval scenarios`).
 
 The same mechanism extends past classification: scenarios may also assert extraction values, validation findings, review triggers, and delivery outcomes under a named partner fault scenario (M10), so the owner's test scenarios can target any stage.
 

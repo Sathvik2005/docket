@@ -1,13 +1,13 @@
 # API usage
 
-These are the conventions and curl examples for the IntakeFlow API. Every example was run against a local stack on 2026-10-26, and the responses shown are the real ones, shortened with `jq`. For the end-to-end flow, see the [demo walkthrough](demo-walkthrough.md). For every route, see the [endpoint reference](../reference/endpoints.md). For request and response schemas, see [openapi.json](../api/openapi.json) or the interactive docs at `http://localhost:8000/api/v1/docs`.
+These are the conventions and curl examples for the Docket API. Every example was run against a local stack on 2026-10-26, and the responses shown are the real ones, shortened with `jq`. For the end-to-end flow, see the [demo walkthrough](demo-walkthrough.md). For every route, see the [endpoint reference](../reference/endpoints.md). For request and response schemas, see [openapi.json](../api/openapi.json) or the interactive docs at `http://localhost:8000/api/v1/docs`.
 
 ```bash
 API=http://localhost:8000/api/v1
 token() { curl -s -X POST $API/auth/dev-token -H 'content-type: application/json' \
   -d "{\"tenant\":\"${2:-acme-insurance}\",\"email\":\"$1\"}" | jq -r .access_token; }
 INTAKE=$(token intake@acme.example)
-python -m intakeflow.demo samples ./samples      # synthetic files used below (run in backend/)
+python -m docket.demo samples ./samples      # synthetic files used below (run in backend/)
 ```
 
 ## Authentication and authorization
@@ -16,7 +16,7 @@ Send `Authorization: Bearer <token>` on every request except `/health`, `/ready`
 
 ```bash
 curl -s $API/documents | jq -c .
-# 401 {"type":"https://intakeflow.local/problems/unauthenticated","title":"Authentication required",
+# 401 {"type":"https://docket.local/problems/unauthenticated","title":"Authentication required",
 #      "status":401,"code":"unauthenticated","detail":null,"correlation_id":"a9c7…"}
 
 curl -s -X POST $API/operations/reconciliation -H "Authorization: Bearer $(token reviewer@acme.example)" | jq -c '{status,code}'
@@ -138,12 +138,12 @@ Each metric carries its own definition and window. A replay rechecks eligibility
 
 ```bash
 cd backend
-uv run python -m intakeflow.demo sign ../samples/webhook-claim.json --event-id evt_demo_0001
-# -H 'X-IntakeFlow-Timestamp: 1793…' -H 'X-IntakeFlow-Signature: v1=…' -H 'X-IntakeFlow-Event-Id: evt_demo_0001'
+uv run python -m docket.demo sign ../samples/webhook-claim.json --event-id evt_demo_0001
+# -H 'X-Docket-Timestamp: 1793…' -H 'X-Docket-Signature: v1=…' -H 'X-Docket-Event-Id: evt_demo_0001'
 eval curl -s -X POST $API/webhooks/northwind-broker -H "'content-type: application/json'" \
-  $(uv run python -m intakeflow.demo sign ../samples/webhook-claim.json --event-id evt_demo_0001) \
+  $(uv run python -m docket.demo sign ../samples/webhook-claim.json --event-id evt_demo_0001) \
   --data-binary @../samples/webhook-claim.json
 # 202 the first time, 200 (duplicate) after that
 ```
 
-The signer reads `INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET` from the environment and must use the same value as the API. Signatures expire after `INTAKEFLOW_WEBHOOK_TIMESTAMP_TOLERANCE_S` (300 s), so sign right before sending.
+The signer reads `DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET` from the environment and must use the same value as the API. Signatures expire after `DOCKET_WEBHOOK_TIMESTAMP_TOLERANCE_S` (300 s), so sign right before sending.

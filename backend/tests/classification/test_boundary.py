@@ -1,8 +1,8 @@
 import pytest
 
-from intakeflow.classification import ProfileSet, classify_package
-from intakeflow.classification.boundary import decide
-from intakeflow.classification.models import (
+from docket.classification import ProfileSet, classify_package
+from docket.classification.boundary import decide
+from docket.classification.models import (
     BoundaryDecision,
     BoundarySignal,
     GradeLevel,

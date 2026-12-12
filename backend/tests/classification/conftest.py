@@ -1,6 +1,6 @@
 import pytest
 
-from intakeflow.classification import ProfileSet, load_default_profiles
+from docket.classification import ProfileSet, load_default_profiles
 
 
 @pytest.fixture(scope="session")

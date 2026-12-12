@@ -4,17 +4,17 @@
 param([switch]$Reset)
 $root = Split-Path $PSScriptRoot -Parent
 $backend = Join-Path $root "backend"
-$env:INTAKEFLOW_DATABASE_URL = "sqlite:///./intakeflow-dev.db"
-$env:INTAKEFLOW_AUTH_SECRET = "dev-secret-abcdefghijklmnopqrstu"
-$env:INTAKEFLOW_PARTNER_SIM_API_TOKEN = "sim-token-abcdefghijklmnop12345"
-$env:INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET = "northwind-secret-abcdefghijklmnop"
+$env:DOCKET_DATABASE_URL = "sqlite:///./docket-dev.db"
+$env:DOCKET_AUTH_SECRET = "dev-secret-abcdefghijklmnopqrstu"
+$env:DOCKET_PARTNER_SIM_API_TOKEN = "sim-token-abcdefghijklmnop12345"
+$env:DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET = "northwind-secret-abcdefghijklmnop"
 
 Push-Location $backend
-if ($Reset) { Remove-Item intakeflow-dev.db* -ErrorAction SilentlyContinue }
-uv run python -m intakeflow.devdb
-uv run python -m intakeflow.seed
-Start-Process -WindowStyle Minimized -FilePath uv -ArgumentList "run uvicorn --factory intakeflow.main:create_app --port 8000"
-Start-Process -WindowStyle Minimized -FilePath uv -ArgumentList "run python -m intakeflow.worker"
+if ($Reset) { Remove-Item docket-dev.db* -ErrorAction SilentlyContinue }
+uv run python -m docket.devdb
+uv run python -m docket.seed
+Start-Process -WindowStyle Minimized -FilePath uv -ArgumentList "run uvicorn --factory docket.main:create_app --port 8000"
+Start-Process -WindowStyle Minimized -FilePath uv -ArgumentList "run python -m docket.worker"
 Pop-Location
 
 Push-Location (Join-Path $root "frontend")

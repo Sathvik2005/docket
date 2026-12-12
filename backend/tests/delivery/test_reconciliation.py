@@ -14,16 +14,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select, text, update
 
-from intakeflow.core.clock import utcnow
-from intakeflow.core.config import get_settings
-from intakeflow.core.db import get_engine, get_sessionmaker
-from intakeflow.delivery import service as dservice
-from intakeflow.delivery import worker as dworker
-from intakeflow.delivery.models import DeliveryAttempt, DeliveryOperation, OutboxMessage
-from intakeflow.identity.models import Tenant
-from intakeflow.jobs.models import ProcessingJob
-from intakeflow.partner_sim.models import SimClaim, SimIdempotencyRecord
-from intakeflow.worker import drain
+from docket.core.clock import utcnow
+from docket.core.config import get_settings
+from docket.core.db import get_engine, get_sessionmaker
+from docket.delivery import service as dservice
+from docket.delivery import worker as dworker
+from docket.delivery.models import DeliveryAttempt, DeliveryOperation, OutboxMessage
+from docket.identity.models import Tenant
+from docket.jobs.models import ProcessingJob
+from docket.partner_sim.models import SimClaim, SimIdempotencyRecord
+from docket.worker import drain
 
 from ..helpers import ADMIN, GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, login
 from ..partner_sim.conftest import PREFIX, auth
@@ -305,7 +305,7 @@ def test_partner_accepted_but_local_dead_letter_is_reported_and_replay_fixes_it(
     scenario: Any,
     sim_client: TestClient,
 ) -> None:
-    monkeypatch.setenv("INTAKEFLOW_DELIVERY_MAX_ATTEMPTS", "1")
+    monkeypatch.setenv("DOCKET_DELIVERY_MAX_ATTEMPTS", "1")
     get_settings.cache_clear()
     scenario(mode="commit_then_timeout", fail_count=1, delay_ms=2500)
     doc_id = approve_claim(client)
@@ -360,9 +360,9 @@ def test_duplicate_business_operation_at_partner_is_reported(
 
 def test_auto_resolved_when_the_receipt_appears(client: TestClient) -> None:
     """A missing-receipt finding is auto-resolved when the safe rule later reconciles it."""
-    from intakeflow.audit.service import Actor
-    from intakeflow.operations.models import ReconciliationFinding
-    from intakeflow.operations.reconcile import run_reconciliation
+    from docket.audit.service import Actor
+    from docket.operations.models import ReconciliationFinding
+    from docket.operations.reconcile import run_reconciliation
 
     class Receipts:
         def __init__(self) -> None:
@@ -470,7 +470,7 @@ def test_only_one_run_is_queued_or_running_at_a_time(client: TestClient) -> None
 def test_failed_run_is_recorded_and_does_not_block_the_next(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.operations import reconcile as rec
+    from docket.operations import reconcile as rec
 
     def boom(c: Any) -> None:
         raise RuntimeError("simulated reconciliation bug")

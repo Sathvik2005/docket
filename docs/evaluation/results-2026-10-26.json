@@ -5,7 +5,7 @@
       "created": "2026-10-26",
       "description": "Synthetic insurance-claim packages for the six-decision classifier. All names, numbers and organisations are fictional.",
       "sealed": "none; every scenario was visible while the rules were written",
-      "path": "/home/claude/intakeflow/backend/tests/scenarios"
+      "path": "/home/claude/docket/backend/tests/scenarios"
     },
     "engine_version": "classification-engine-1.0.0",
     "config_hash": "44acdb7a8cf5673836c66cbf69e320bc6c0c2b1a03d696e92a1af094807950e5",

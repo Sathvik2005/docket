@@ -1,13 +1,13 @@
 # Failure laboratory
 
-The failure lab makes the simulated claims API misbehave on purpose, so you can watch IntakeFlow recover. It works only when `INTAKEFLOW_ENVIRONMENT` is `local` or `test` and `INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`. In any other environment the scenario endpoint answers 404. All data is synthetic. The partner-side contract is described in [partner-sim.md](../partner-sim.md).
+The failure lab makes the simulated claims API misbehave on purpose, so you can watch Docket recover. It works only when `DOCKET_ENVIRONMENT` is `local` or `test` and `DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`. In any other environment the scenario endpoint answers 404. All data is synthetic. The partner-side contract is described in [partner-sim.md](../partner-sim.md).
 
 ## Setting a scenario
 
 You can set a scenario in three ways:
 
 - **Console:** open *Settings and demo scenarios* as `admin@acme.example`.
-- **API, through IntakeFlow:** `PUT /api/v1/demo/partner-scenario` (permission `demo:manage`). The partner token stays on the server.
+- **API, through Docket:** `PUT /api/v1/demo/partner-scenario` (permission `demo:manage`). The partner token stays on the server.
 - **Directly on the partner:** `PUT /sim/partner/_scenario` with the partner token.
 
 ```bash
@@ -32,11 +32,11 @@ Only one scenario is active at a time. Each change is audited as `demo.partner_s
 
 Then approve a claim (see the [walkthrough](demo-walkthrough.md)) and watch the delivery in the console (*Delivery operations* and *Delivery detail*) or with `GET /api/v1/deliveries/{id}`.
 
-## What each fault does, and what IntakeFlow does about it
+## What each fault does, and what Docket does about it
 
-Each delivery attempt is classified by `delivery/worker.py: classify` and `send`. Retryable outcomes back off exponentially with full jitter, starting at `INTAKEFLOW_DELIVERY_RETRY_BASE_S` and capped at `…_RETRY_CAP_S`. Every operation is bounded by `INTAKEFLOW_DELIVERY_MAX_ATTEMPTS` and `…_MAX_AGE_S`, and reaching either bound dead-letters it.
+Each delivery attempt is classified by `delivery/worker.py: classify` and `send`. Retryable outcomes back off exponentially with full jitter, starting at `DOCKET_DELIVERY_RETRY_BASE_S` and capped at `…_RETRY_CAP_S`. Every operation is bounded by `DOCKET_DELIVERY_MAX_ATTEMPTS` and `…_MAX_AGE_S`, and reaching either bound dead-letters it.
 
-| `mode` | Partner does | Attempt outcome | IntakeFlow does | Automated evidence |
+| `mode` | Partner does | Attempt outcome | Docket does | Automated evidence |
 |---|---|---|---|---|
 | `success` | accepts, `201` and receipt | `success` | delivered, receipt stored | `test_approved_claim_is_delivered_with_exact_contract` |
 | `rate_limited` | `429` + `Retry-After` | `rate_limited` | waits `Retry-After` (capped by `…_RETRY_AFTER_CAP_S`), retries | `test_rate_limited_honours_retry_after_within_the_cap` |
@@ -49,7 +49,7 @@ Each delivery attempt is classified by `delivery/worker.py: classify` and `send`
 | `auth_failure` | `401` with the right token | `auth` | dead-letters immediately for investigation, with no blind retries | `test_auth_failure_is_not_retried` |
 | (any 4xx such as 409 or 422) | permanent rejection | `permanent` | dead-letters immediately; an unchanged payload is not retried | `test_poison_delivery_dead_letters_without_blocking_other_claims` |
 
-A connect failure (the partner is down, so nothing was sent) is `transient`. A read timeout or reset after the request was sent is `unknown`, because the partner may have committed it. IntakeFlow never assumes it did not. The stable idempotency key makes the retry safe.
+A connect failure (the partner is down, so nothing was sent) is `transient`. A read timeout or reset after the request was sent is `unknown`, because the partner may have committed it. Docket never assumes it did not. The stable idempotency key makes the retry safe.
 
 **Dead letter and replay.** A dead-lettered operation appears in the console under *Failures and dead letters*. An integration operator can replay it with a reason (`POST /deliveries/{id}/replay`). Before a replay, the operation's eligibility is checked again. The replay reuses the idempotency key and keeps the earlier attempts. Step 8 of the [walkthrough](demo-walkthrough.md) shows the full cycle live.
 
@@ -57,14 +57,14 @@ A connect failure (the partner is down, so nothing was sent) is `transient`. A r
 
 ## Inbound failures
 
-Send these with `python -m intakeflow.demo sign` (see [API usage](api-usage.md#sending-a-signed-webhook)):
+Send these with `python -m docket.demo sign` (see [API usage](api-usage.md#sending-a-signed-webhook)):
 
 - **Wrong secret or an altered body:** 401 `invalid_signature`.
 - **A signature older than 300 s:** 401 `stale_timestamp`.
 - **The same event twice:** the repeat gets 200 duplicate.
 - **The same `event_id` with a different body:** 409 `event_id_conflict`.
 
-An event whose processing keeps failing is dead-lettered after `INTAKEFLOW_WEBHOOK_MAX_ATTEMPTS`. It appears in the event explorer, where an integration operator can replay it or resolve it manually with a reason. See [webhooks](../integrations/webhooks.md) for the full table.
+An event whose processing keeps failing is dead-lettered after `DOCKET_WEBHOOK_MAX_ATTEMPTS`. It appears in the event explorer, where an integration operator can replay it or resolve it manually with a reason. See [webhooks](../integrations/webhooks.md) for the full table.
 
 ## The automated version
 

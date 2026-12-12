@@ -1,9 +1,9 @@
 from sqlalchemy import func, select
 
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.identity.models import RolePermission, User, UserRole
-from intakeflow.identity.permissions import BUILTIN_ROLES
-from intakeflow.seed import seed
+from docket.core.db import get_sessionmaker
+from docket.identity.models import RolePermission, User, UserRole
+from docket.identity.permissions import BUILTIN_ROLES
+from docket.seed import seed
 
 
 def test_seed_is_idempotent(env: None) -> None:

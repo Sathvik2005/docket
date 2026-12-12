@@ -6,13 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from intakeflow.audit.models import AuditEvent
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.core.errors import AppError
-from intakeflow.identity.deps import Principal
-from intakeflow.identity.models import Tenant
-from intakeflow.identity.tenancy import get_owned
-from intakeflow.integrations.models import InboundEvent
+from docket.audit.models import AuditEvent
+from docket.core.db import get_sessionmaker
+from docket.core.errors import AppError
+from docket.identity.deps import Principal
+from docket.identity.models import Tenant
+from docket.identity.tenancy import get_owned
+from docket.integrations.models import InboundEvent
 
 from ..helpers import ADMIN, GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, login
 from .conftest import event, send
@@ -100,7 +100,7 @@ def test_partner_list_shows_secret_references_only(client: TestClient, seeded: N
     r = client.get("/api/v1/integrations", headers=login(client, INTEGRATIONS))
     assert r.status_code == 200
     [p] = [x for x in r.json() if x["slug"] == "northwind-broker"]
-    assert p["inbound_hmac_secret_ref"] == "INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET"
+    assert p["inbound_hmac_secret_ref"] == "DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET"
     assert "whsec-test-" not in r.text
     assert p["webhook_url"] == "/api/v1/webhooks/northwind-broker"
     assert client.get("/api/v1/integrations", headers=login(client, REVIEWER)).status_code == 403

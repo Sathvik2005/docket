@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow.core.clock import utcnow
-from intakeflow.core.db import get_sessionmaker
+from docket.core.clock import utcnow
+from docket.core.db import get_sessionmaker
 
 from . import fixtures
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, SENIOR, login

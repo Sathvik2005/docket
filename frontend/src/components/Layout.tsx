@@ -5,7 +5,7 @@ import { useAuth, useMe } from "../auth/AuthContext";
 import { applyTheme, readTheme, type ThemePref } from "../theme";
 import { NAV } from "./nav";
 
-const COLLAPSED_KEY = "intakeflow.nav.collapsed";
+const COLLAPSED_KEY = "docket.nav.collapsed";
 const NEXT_THEME: Record<ThemePref, ThemePref> = { light: "dark", dark: "system", system: "light" };
 
 function readCollapsed(): string[] {
@@ -64,7 +64,7 @@ export function Layout() {
           >
             Menu
           </button>
-          <span className="brand">IntakeFlow Studio</span>
+          <span className="brand">Docket Studio</span>
           <span className="env-pill" title="All data in this environment is synthetic">
             Synthetic data
           </span>

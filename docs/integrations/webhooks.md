@@ -1,6 +1,6 @@
 # Inbound webhooks (M08)
 
-Partners (fictional brokers) push claim documents to IntakeFlow with signed HTTP webhooks. This page is the contract for senders and the operating guide for the event explorer. Code: `backend/src/intakeflow/integrations/`.
+Partners (fictional brokers) push claim documents to Docket with signed HTTP webhooks. This page is the contract for senders and the operating guide for the event explorer. Code: `backend/src/docket/integrations/`.
 
 ## Endpoint
 
@@ -9,21 +9,21 @@ Partners (fictional brokers) push claim documents to IntakeFlow with signed HTTP
 | Header | Required | Meaning |
 |---|---|---|
 | `Content-Type: application/json` | yes | body is one JSON object |
-| `X-IntakeFlow-Timestamp` | yes | Unix seconds when the sender signed |
-| `X-IntakeFlow-Signature` | yes | `v1=<hex>`. Several comma-separated `v1=` entries are accepted, for secret rotation |
-| `X-IntakeFlow-Event-Id` | yes | sender's unique event ID. It must equal the body's `event_id` |
+| `X-Docket-Timestamp` | yes | Unix seconds when the sender signed |
+| `X-Docket-Signature` | yes | `v1=<hex>`. Several comma-separated `v1=` entries are accepted, for secret rotation |
+| `X-Docket-Event-Id` | yes | sender's unique event ID. It must equal the body's `event_id` |
 
 ### Signature scheme (demo HMAC)
 
 ```
-signed_payload = X-IntakeFlow-Timestamp + "." + raw_body_bytes
+signed_payload = X-Docket-Timestamp + "." + raw_body_bytes
 signature      = "v1=" + hex(HMAC-SHA256(partner_secret, signed_payload))
 ```
 
 - Verification uses a constant-time comparison over the exact raw bytes, before any JSON parsing.
-- A timestamp more than `INTAKEFLOW_WEBHOOK_TIMESTAMP_TOLERANCE_S` away from server time (default 300 s, in either direction) is refused. A request captured and replayed later therefore fails, even though its signature is valid.
+- A timestamp more than `DOCKET_WEBHOOK_TIMESTAMP_TOLERANCE_S` away from server time (default 300 s, in either direction) is refused. A request captured and replayed later therefore fails, even though its signature is valid.
 - The event ID is covered by the signature because it sits inside the signed body. The header copy must match it, so an attacker cannot re-label a captured request to get past dedupe.
-- Secrets never live in the database. `partners.inbound_hmac_secret_ref` names an environment variable, for example `INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET`. If that variable is missing, shorter than 32 characters, or still a `change-me` placeholder, the endpoint answers **503**, so nothing is accepted unauthenticated and the partner retries later.
+- Secrets never live in the database. `partners.inbound_hmac_secret_ref` names an environment variable, for example `DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET`. If that variable is missing, shorter than 32 characters, or still a `change-me` placeholder, the endpoint answers **503**, so nothing is accepted unauthenticated and the partner retries later.
 
 ### Body
 
@@ -59,7 +59,7 @@ Supported `event_type` values are `claim.document_submitted` and `partner.ping` 
 | 403 | `partner_disabled` | partner switched off | rejected row |
 | 404 | `unknown_partner` | no such slug | nothing (no partner to attribute it to; logged) |
 | 409 | `event_id_conflict` | same `event_id`, different body | conflict row, audit, original untouched |
-| 413 | `payload_too_large` | body over `INTAKEFLOW_WEBHOOK_MAX_BODY_BYTES` (read in chunks and cut off), or decoded document over `INTAKEFLOW_MAX_UPLOAD_BYTES` | rejected row |
+| 413 | `payload_too_large` | body over `DOCKET_WEBHOOK_MAX_BODY_BYTES` (read in chunks and cut off), or decoded document over `DOCKET_MAX_UPLOAD_BYTES` | rejected row |
 | 422 | `malformed_json`, `schema_invalid`, `missing_event_id`, `event_id_mismatch`, `unsupported_event_type`, `invalid_base64`, `content_hash_mismatch` | structure invalid (after authentication) | rejected row |
 | 503 | `secret_unavailable`, `database_unavailable` | our side cannot verify or persist | rejected row, or nothing if the database is down |
 
@@ -82,7 +82,7 @@ Identical file content from *different* claims still follows the M04 policy: it 
 
 ## Event lifecycle
 
-`received → authenticated → accepted → queued → processing → processed`. Side exits are `rejected`, `duplicate` and `conflict` (all terminal), and `retry_scheduled` for transient failures. A permanent failure, or exhausted attempts (`INTAKEFLOW_WEBHOOK_MAX_ATTEMPTS`, default 5, with full-jitter backoff), ends in `dead_lettered`. An operator moves it on with `replayed → queued` or `resolved`. Every transition is written to `lifecycle_events` (machine `inbound_event`) in the same transaction as the change.
+`received → authenticated → accepted → queued → processing → processed`. Side exits are `rejected`, `duplicate` and `conflict` (all terminal), and `retry_scheduled` for transient failures. A permanent failure, or exhausted attempts (`DOCKET_WEBHOOK_MAX_ATTEMPTS`, default 5, with full-jitter backoff), ends in `dead_lettered`. An operator moves it on with `replayed → queued` or `resolved`. Every transition is written to `lifecycle_events` (machine `inbound_event`) in the same transaction as the change.
 
 Processing (worker job `process_inbound_event` on queue `inbound`) decodes the attachment and runs the same upload validation as M04. It then creates or links the document through `documents.service.ingest` / `add_version` with `source="webhook"` and `document_versions.inbound_event_id` for provenance. The document's own processing job is queued in the same transaction. Each step is fenced by the job's claim token, so a stale worker changes nothing.
 
@@ -103,16 +103,16 @@ Rows from other tenants are 404. In the seeded roles, the integration operator c
 
 ## Retention
 
-Rejected, duplicate and conflict rows never store a body, only its SHA-256 and size. Accepted events keep the payload, and the base64 document is dropped as soon as processing succeeds (the bytes now live in document storage). `service.purge_payloads` removes the remaining payload of finished events older than `INTAKEFLOW_WEBHOOK_PAYLOAD_RETENTION_DAYS` (default 30). Dead-lettered events keep theirs until resolved, because replay needs it. Purging is a function only: no scheduler runs it yet.
+Rejected, duplicate and conflict rows never store a body, only its SHA-256 and size. Accepted events keep the payload, and the base64 document is dropped as soon as processing succeeds (the bytes now live in document storage). `service.purge_payloads` removes the remaining payload of finished events older than `DOCKET_WEBHOOK_PAYLOAD_RETENTION_DAYS` (default 30). Dead-lettered events keep theirs until resolved, because replay needs it. Purging is a function only: no scheduler runs it yet.
 
 ## Sending a test webhook
 
 ```bash
-export INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET='<the same value the API has>'
+export DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET='<the same value the API has>'
 cd backend && uv run python - <<'PY'
 import base64, io, json, os, httpx
 from pypdf import PdfWriter
-from intakeflow.integrations import signing
+from docket.integrations import signing
 w = PdfWriter(); w.add_blank_page(width=612, height=792); buf = io.BytesIO(); w.write(buf)
 pdf = buf.getvalue()  # synthetic one-page PDF
 body = json.dumps({
@@ -121,7 +121,7 @@ body = json.dumps({
     "data": {"claim_reference": "CLM-2026-0001", "document": {
         "filename": "claim.pdf", "content_type": "application/pdf",
         "content_base64": base64.b64encode(pdf).decode()}}}).encode()
-h = signing.headers(os.environ["INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET"], body, "evt_demo_0001")
+h = signing.headers(os.environ["DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET"], body, "evt_demo_0001")
 print(httpx.post("http://localhost:8000/api/v1/webhooks/northwind-broker", content=body, headers=h).text)
 PY
 ```

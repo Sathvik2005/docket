@@ -3,14 +3,14 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from intakeflow.mortgage.schemas import MORTGAGE_SCHEMAS
-from intakeflow.mortgage.taxonomy import (
+from docket.mortgage.schemas import MORTGAGE_SCHEMAS
+from docket.mortgage.taxonomy import (
     DOCUMENT_TYPE_CODES,
     EVENT_CODES,
     LIFECYCLE_ORDER,
     LOAN_PROGRAMS,
 )
-from intakeflow.schemas.spec import SchemaSpec
+from docket.schemas.spec import SchemaSpec
 
 from . import fixtures
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, login

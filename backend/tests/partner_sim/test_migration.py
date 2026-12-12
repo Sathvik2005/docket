@@ -12,7 +12,7 @@ SIM_TABLES = {"sim_claims", "sim_idempotency_records", "sim_scenarios", "sim_req
 
 
 def test_b001_upgrade_downgrade_round_trip() -> None:
-    name = f"intakeflow_simmig_{uuid.uuid4().hex[:8]}"
+    name = f"docket_simmig_{uuid.uuid4().hex[:8]}"
     admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
         c.execute(text(f'CREATE DATABASE "{name}"'))

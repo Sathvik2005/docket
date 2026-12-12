@@ -5,21 +5,21 @@ This walkthrough runs the full workflow (Receive → Process → Validate → Re
 ## 1. Start a local stack
 
 ```bash
-cp .env.example .env            # set INTAKEFLOW_AUTH_SECRET and the partner secrets to random values
+cp .env.example .env            # set DOCKET_AUTH_SECRET and the partner secrets to random values
 docker compose up -d postgres redis
 cd backend && uv sync
 set -a && . ../.env && set +a
-export INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED=true     # for the failure steps
-export INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET=$(openssl rand -hex 24)   # inbound webhook demo
+export DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED=true     # for the failure steps
+export DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET=$(openssl rand -hex 24)   # inbound webhook demo
 uv run alembic upgrade head
-uv run python -m intakeflow.seed
-uv run uvicorn --factory intakeflow.main:create_app --port 8000 &
-uv run python -m intakeflow.worker &      # all queues: processing, inbound, delivery, reconciliation
+uv run python -m docket.seed
+uv run uvicorn --factory docket.main:create_app --port 8000 &
+uv run python -m docket.worker &      # all queues: processing, inbound, delivery, reconciliation
 ```
 
 The worker and the API must see the same environment. With Docker Compose (`docker compose up --build`), put these variables in `.env` instead.
 
-To keep the failure steps short, the recorded runs set `INTAKEFLOW_DELIVERY_MAX_ATTEMPTS=4` and `INTAKEFLOW_DELIVERY_RETRY_BASE_S=0.5`. With the defaults (8 attempts, 2 s base), step 8 takes a few minutes. Step 6c needs the partner's delay (`COMMIT_DELAY_MS`, default 12000) to exceed `INTAKEFLOW_DELIVERY_READ_TIMEOUT_S` (default 10 s).
+To keep the failure steps short, the recorded runs set `DOCKET_DELIVERY_MAX_ATTEMPTS=4` and `DOCKET_DELIVERY_RETRY_BASE_S=0.5`. With the defaults (8 attempts, 2 s base), step 8 takes a few minutes. Step 6c needs the partner's delay (`COMMIT_DELAY_MS`, default 12000) to exceed `DOCKET_DELIVERY_READ_TIMEOUT_S` (default 10 s).
 
 ## 2. Run it
 
@@ -27,7 +27,7 @@ To keep the failure steps short, the recorded runs set `INTAKEFLOW_DELIVERY_MAX_
 API=http://localhost:8000/api/v1 scripts/demo-walkthrough.sh
 ```
 
-`python -m intakeflow.demo samples DIR` writes the sample files the script uses:
+`python -m docket.demo samples DIR` writes the sample files the script uses:
 
 | File | What it shows |
 |---|---|
@@ -36,7 +36,7 @@ API=http://localhost:8000/api/v1 scripts/demo-walkthrough.sh
 | `claim-low-confidence.pdf` | Two different claimant names, so the value has low confidence and must be confirmed. |
 | `claim-scanned.png` | A "scanned" claim. The text comes from the fixture OCR adapter, and the confidence is labelled synthetic. |
 | `claim-package.pdf` | A claim form plus a repair invoice in one PDF, classified as two instances. |
-| `webhook-claim.json` | A partner webhook body with an embedded claim PDF. Sign it with `python -m intakeflow.demo sign`. |
+| `webhook-claim.json` | A partner webhook body with an embedded claim PDF. Sign it with `python -m docket.demo sign`. |
 
 ## 3. What happens, step by step (recorded output)
 
@@ -88,7 +88,7 @@ integration operator tries to approve → 403
 {"status":"completed","outcome":"approve"}
 ```
 
-**6c. Timeout after commit.** The partner stores the claim but answers after IntakeFlow's read timeout. The attempt is `unknown`, because the partner may have committed it. The retry uses the same idempotency key and gets the stored result. The partner holds exactly one claim for that key.
+**6c. Timeout after commit.** The partner stores the claim but answers after Docket's read timeout. The attempt is `unknown`, because the partner may have committed it. The retry uses the same idempotency key and gets the stored result. The partner holds exactly one claim for that key.
 
 ```
 {"state":"delivered","attempts":["unknown","success"],"receipt":"SIM-A7C779FAD1497B96"}

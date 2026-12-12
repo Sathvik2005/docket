@@ -4,7 +4,7 @@
 
 Every API request except `/health`, `/ready`, `/auth/dev-token` and the signed webhook endpoint needs `Authorization: Bearer <token>`. The server verifies the token and loads the user, tenant, roles and permissions from the database (`identity/deps.py: get_principal`). Nothing in a request body, query string or header other than the token affects who you are or what you may do, so fields such as `tenant_id`, `role` or `verified` in a request change nothing.
 
-**Local tokens.** `POST /api/v1/auth/dev-token` with `{"tenant", "email"}` issues an HMAC-SHA256-signed token for a seeded user. The token holds only the user ID and an expiry. It is signed with `INTAKEFLOW_AUTH_SECRET` and lasts `INTAKEFLOW_AUTH_TOKEN_TTL_S` (default 1 hour). The endpoint exists only when `INTAKEFLOW_AUTH_MODE=local` and `INTAKEFLOW_ENVIRONMENT` is `local` or `test`. It is a development mechanism, not a recommendation for production.
+**Local tokens.** `POST /api/v1/auth/dev-token` with `{"tenant", "email"}` issues an HMAC-SHA256-signed token for a seeded user. The token holds only the user ID and an expiry. It is signed with `DOCKET_AUTH_SECRET` and lasts `DOCKET_AUTH_TOKEN_TTL_S` (default 1 hour). The endpoint exists only when `DOCKET_AUTH_MODE=local` and `DOCKET_ENVIRONMENT` is `local` or `test`. It is a development mechanism, not a recommendation for production.
 
 ```bash
 TOKEN=$(curl -s -X POST localhost:8000/api/v1/auth/dev-token -H 'content-type: application/json' \
@@ -14,13 +14,13 @@ curl -s localhost:8000/api/v1/me -H "Authorization: Bearer $TOKEN" | jq -c '{ema
 
 In the console, the sign-in page lists the same seeded users.
 
-**Production.** Set `INTAKEFLOW_AUTH_MODE=disabled` until a real identity provider is connected. In that mode every token is refused. The design keeps authentication (who the caller is) separate from authorization (what the caller may do): an OIDC verifier can replace `tokens.verify` and leave every permission check unchanged. That integration is not built (see [known limitations](../known-limitations.md)).
+**Production.** Set `DOCKET_AUTH_MODE=disabled` until a real identity provider is connected. In that mode every token is refused. The design keeps authentication (who the caller is) separate from authorization (what the caller may do): an OIDC verifier can replace `tokens.verify` and leave every permission check unchanged. That integration is not built (see [known limitations](../known-limitations.md)).
 
-**Partners** do not use bearer tokens for inbound webhooks. A webhook is authenticated only by its HMAC signature, with the per-partner secret named by `inbound_hmac_secret_ref` ([webhooks](../integrations/webhooks.md)). For outbound delivery, IntakeFlow sends the secret named by the partner's `auth_secret_ref` as a bearer token. Secrets live only in the environment. The database stores the variable names, never the values.
+**Partners** do not use bearer tokens for inbound webhooks. A webhook is authenticated only by its HMAC signature, with the per-partner secret named by `inbound_hmac_secret_ref` ([webhooks](../integrations/webhooks.md)). For outbound delivery, Docket sends the secret named by the partner's `auth_secret_ref` as a bearer token. Secrets live only in the environment. The database stores the variable names, never the values.
 
 ## Seeded fictional users
 
-`python -m intakeflow.seed` creates these users, and only in `local` or `test`:
+`python -m docket.seed` creates these users, and only in `local` or `test`:
 
 | Tenant | Email | Roles |
 |---|---|---|

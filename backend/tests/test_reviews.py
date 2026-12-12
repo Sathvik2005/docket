@@ -6,11 +6,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow import synthetic
-from intakeflow.core.db import get_engine, get_sessionmaker
-from intakeflow.extraction.models import ExtractedField
-from intakeflow.reviews.models import ReviewTask
-from intakeflow.worker import drain
+from docket import synthetic
+from docket.core.db import get_engine, get_sessionmaker
+from docket.extraction.models import ExtractedField
+from docket.reviews.models import ReviewTask
+from docket.worker import drain
 
 from .helpers import ADMIN, GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, SENIOR, login
 

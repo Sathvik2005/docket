@@ -4,7 +4,7 @@ Status: draft for Milestone 01. Scenario and all data are fictional.
 
 ## Problem
 
-An insurance carrier receives claim documents from external brokers. Today, operators retype fields from PDFs and scans into a claims-management system, and failed hand-offs to that system are discovered days later, if at all. IntakeFlow automates the intake path while keeping a human in control of anything uncertain, and makes the hand-off to the downstream system observable and recoverable.
+An insurance carrier receives claim documents from external brokers. Today, operators retype fields from PDFs and scans into a claims-management system, and failed hand-offs to that system are discovered days later, if at all. Docket automates the intake path while keeping a human in control of anything uncertain, and makes the hand-off to the downstream system observable and recoverable.
 
 ## Goals
 
@@ -54,7 +54,7 @@ An insurance carrier receives claim documents from external brokers. Today, oper
 
 **Delivery.** Transactional outbox written in the same transaction as approval. Worker claims with lease. Retry classification, exponential backoff with full jitter, `Retry-After` honoured within a cap, max attempts and max age, dead-letter queue, operator replay with reason.
 
-**Simulated partner.** Separate router and tables representing the claims-management API; stores idempotency keys and returns the original response for repeats; fault-injection scenarios enabled only when `INTAKEFLOW_ENVIRONMENT` is `local` or `test` and `INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`.
+**Simulated partner.** Separate router and tables representing the claims-management API; stores idempotency keys and returns the original response for repeats; fault-injection scenarios enabled only when `DOCKET_ENVIRONMENT` is `local` or `test` and `DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`.
 
 **Operations.** Dashboard metrics with defined windows, delivery detail with attempt history, reconciliation that classifies discrepancies and is safe to rerun, audit log.
 

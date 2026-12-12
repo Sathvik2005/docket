@@ -38,7 +38,7 @@ The generated [endpoint reference](../reference/endpoints.md) is the authoritati
 | `GET/POST /schemas` | `schemas:read` / `schemas:manage` | create draft version. |
 | `POST /schemas/{id}/versions/{n}/activate` | `schemas:manage` | validates config first. |
 | `GET /integrations` | `integrations:read` | partners; secrets referenced by name, never returned. Partners are configured by the seed (no create/update endpoint yet; see known limitations). |
-| `POST /webhooks/{partner_slug}` | HMAC signature | headers `X-IntakeFlow-Timestamp`, `X-IntakeFlow-Signature: v1=<hex>`, `X-IntakeFlow-Event-Id`. 202 new, 200 duplicate, 401 bad sig/stale, 409 id reuse with different body, 413, 422. |
+| `POST /webhooks/{partner_slug}` | HMAC signature | headers `X-Docket-Timestamp`, `X-Docket-Signature: v1=<hex>`, `X-Docket-Event-Id`. 202 new, 200 duplicate, 401 bad sig/stale, 409 id reuse with different body, 413, 422. |
 | `GET /events` / `GET /events/{id}` | `events:read` | inbound events; payload visible only with `events:read_payload`. |
 | `POST /events/{id}/replay` | `events:replay` | reason required. |
 | `POST /events/{id}/resolve` | `events:replay` | close a dead-lettered or processed event manually, with a reason. |

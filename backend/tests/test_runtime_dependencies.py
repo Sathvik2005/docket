@@ -13,7 +13,7 @@ from importlib.metadata import PackageNotFoundError, packages_distributions, req
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src" / "intakeflow"
+SRC = ROOT / "src" / "docket"
 
 
 def _name(requirement: str) -> str:
@@ -52,7 +52,7 @@ def test_imported_distributions_are_runtime_dependencies() -> None:
                 continue
             for mod in modules:
                 top = mod.split(".")[0]
-                if top == "intakeflow" or top in sys.stdlib_module_names:
+                if top == "docket" or top in sys.stdlib_module_names:
                     continue
                 names = {d.lower().replace("_", "-") for d in dists.get(top, [top])}
                 if not names & runtime:

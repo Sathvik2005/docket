@@ -9,14 +9,14 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 
 # Only the central registry is imported, so a model missing from it shows up as a diff.
-import intakeflow.models  # noqa: F401
-from intakeflow.core.db import Base
+import docket.models  # noqa: F401
+from docket.core.db import Base
 
 from .conftest import ADMIN_URL, alembic_config
 
 
 def test_upgrade_downgrade_upgrade_on_empty_database() -> None:
-    name = f"intakeflow_mig_{uuid.uuid4().hex[:8]}"
+    name = f"docket_mig_{uuid.uuid4().hex[:8]}"
     admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
         c.execute(text(f'CREATE DATABASE "{name}"'))
@@ -38,7 +38,7 @@ def test_upgrade_downgrade_upgrade_on_empty_database() -> None:
 
 
 def test_model_registry_covers_every_migrated_table(migrated: str) -> None:
-    """In a fresh interpreter, `intakeflow.models` alone must register every table.
+    """In a fresh interpreter, `docket.models` alone must register every table.
 
     (In-process checks can be fooled by test modules importing models directly.)
     """
@@ -50,7 +50,7 @@ def test_model_registry_covers_every_migrated_table(migrated: str) -> None:
         [
             sys.executable,
             "-c",
-            "import intakeflow.models; from intakeflow.core.db import Base; "
+            "import docket.models; from docket.core.db import Base; "
             "print('\\n'.join(sorted(Base.metadata.tables)))",
         ],
         capture_output=True,

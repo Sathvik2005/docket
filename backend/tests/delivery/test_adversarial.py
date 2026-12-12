@@ -18,25 +18,25 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import OperationalError
 
-from intakeflow import synthetic
-from intakeflow.core.clock import utcnow
-from intakeflow.core.config import get_settings
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.delivery import service as dservice
-from intakeflow.delivery import worker as dworker
-from intakeflow.delivery.models import DeliveryAttempt, DeliveryOperation, OutboxMessage
-from intakeflow.documents.models import (
+from docket import synthetic
+from docket.core.clock import utcnow
+from docket.core.config import get_settings
+from docket.core.db import get_sessionmaker
+from docket.delivery import service as dservice
+from docket.delivery import worker as dworker
+from docket.delivery.models import DeliveryAttempt, DeliveryOperation, OutboxMessage
+from docket.documents.models import (
     Document,
     DocumentVersion,
     LifecycleEvent,
     ProcessingAttempt,
 )
-from intakeflow.documents.states import MACHINES
-from intakeflow.extraction.extractor import ExtractedValue, Extraction, LabelExtractor
-from intakeflow.extraction.models import ExtractedField, ExtractionResult
-from intakeflow.providers.text import ProviderUnavailable
-from intakeflow.reviews.models import ReviewDecision, ReviewTask
-from intakeflow.worker import drain
+from docket.documents.states import MACHINES
+from docket.extraction.extractor import ExtractedValue, Extraction, LabelExtractor
+from docket.extraction.models import ExtractedField, ExtractionResult
+from docket.providers.text import ProviderUnavailable
+from docket.reviews.models import ReviewDecision, ReviewTask
+from docket.worker import drain
 
 from ..helpers import INTAKE, INTEGRATIONS, REVIEWER, login
 from ..partner_sim.conftest import status
@@ -224,10 +224,10 @@ def test_malformed_or_unsupported_model_output_fails_visibly_and_keeps_the_last_
 def test_provider_timeouts_retry_within_policy_and_never_bypass_review(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.processing import pipeline
+    from docket.processing import pipeline
 
-    monkeypatch.setenv("INTAKEFLOW_RETRY_BASE_S", "0.001")
-    monkeypatch.setenv("INTAKEFLOW_RETRY_CAP_S", "0.002")
+    monkeypatch.setenv("DOCKET_RETRY_BASE_S", "0.001")
+    monkeypatch.setenv("DOCKET_RETRY_CAP_S", "0.002")
     get_settings.cache_clear()
 
     class Down:

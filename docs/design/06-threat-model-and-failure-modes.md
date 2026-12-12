@@ -44,7 +44,7 @@ These hold for the local demo. Each one names what a production deployment must 
 - **The database and storage are trusted** and reachable only by the API and the workers. Audit immutability is enforced by a trigger, which a database superuser can bypass.
 - **Document content is untrusted data.** It is parsed with size, page and pixel limits, and it is never executed or used as instructions. The extraction adapters are rule-based. A model provider must be re-tested against the injection fixtures before use.
 - **Partners are authenticated only by HMAC** (inbound) and by their bearer secret (outbound). Payload fields that claim trust (`tenant_id`, `verified`, `source`) are ignored.
-- **The simulated partner** (including its test-only `/_status`) is mounted only in `local` and `test`. Fault injection additionally needs `INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`.
+- **The simulated partner** (including its test-only `/_status`) is mounted only in `local` and `test`. Fault injection additionally needs `DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED=true`.
 - **Single tenant per request.** Tenant isolation is enforced in queries (`get_owned`), not by database row-level security.
 
 ## Failure-mode analysis

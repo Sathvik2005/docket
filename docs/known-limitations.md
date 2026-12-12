@@ -1,6 +1,6 @@
 # Known limitations
 
-This list covers what IntakeFlow does not do, or does only partly, as of Milestone 16. Each item names where it is handled or why it was left out. The per-milestone reports in [milestones/](milestones/) have the detail, and [traceability.md](traceability.md) marks each requirement PASS, FAIL or NOT VERIFIED.
+This list covers what Docket does not do, or does only partly, as of Milestone 16. Each item names where it is handled or why it was left out. The per-milestone reports in [milestones/](milestones/) have the detail, and [traceability.md](traceability.md) marks each requirement PASS, FAIL or NOT VERIFIED.
 
 ## Scope by design
 
@@ -19,7 +19,7 @@ This list covers what IntakeFlow does not do, or does only partly, as of Milesto
 - **Notifications.** Nobody is notified of a `request_correction` decision, and alerts are evaluated only when metrics are read: nothing pages anyone. Alert thresholds are global, not per tenant.
 - **Schedules.** Reconciliation, the orphaned-file sweep and the webhook payload purge run only when called. No scheduler triggers them.
 - **Claim amendments.** If a delivered claim is approved again with changed values, the new approval is blocked and surfaced (`delivery.resubmission_blocked`), not sent. A distinct `update_claim` operation is not built.
-- **Delivery of other document types.** Only `claim_form` instances are delivered. Approved invoices and estimates stay in IntakeFlow. Auto-approvable documents are not system-approved, so claims always need a human approval.
+- **Delivery of other document types.** Only `claim_form` instances are delivered. Approved invoices and estimates stay in Docket. Auto-approvable documents are not system-approved, so claims always need a human approval.
 - **Real partner receipts.** Reconciliation reads receipts from the simulated partner's test-only `/_status`. A real partner needs a receipt lookup behind the same `ReceiptSource` interface, with batched lookups.
 
 ## Measurement limits

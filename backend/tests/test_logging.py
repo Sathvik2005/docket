@@ -1,8 +1,8 @@
 import json
 import logging
 
-from intakeflow.core.correlation import _current
-from intakeflow.core.logging import MAX_FIELD_CHARS, JsonFormatter, redact
+from docket.core.correlation import _current
+from docket.core.logging import MAX_FIELD_CHARS, JsonFormatter, redact
 
 
 def _format(msg: str, **extra: object) -> dict[str, object]:

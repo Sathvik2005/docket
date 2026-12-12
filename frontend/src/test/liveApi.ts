@@ -29,7 +29,7 @@ export const TEST_TOKEN = `${btoa(JSON.stringify({ sub: "u-reviewer", exp: 41024
 const T0 = Date.parse("2026-10-25T09:00:00Z");
 const iso = (min: number) => new Date(T0 + min * 60_000).toISOString();
 export const problem = (status: number, code: string, title: string, detail: string | null = null, extra: Record<string, unknown> = {}) =>
-  HttpResponse.json({ type: `https://intakeflow.local/problems/${code}`, title, status, code, detail, correlation_id: "req-test", ...extra }, { status });
+  HttpResponse.json({ type: `https://docket.local/problems/${code}`, title, status, code, detail, correlation_id: "req-test", ...extra }, { status });
 
 type Shape = Pick<DocumentOut, "status" | "processing_state" | "review_state" | "delivery_state">;
 const SHAPES: Shape[] = [

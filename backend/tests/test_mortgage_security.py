@@ -10,9 +10,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text, update
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.main import create_app
-from intakeflow.mortgage.models import MortgageCase
+from docket.core.db import get_sessionmaker
+from docket.main import create_app
+from docket.mortgage.models import MortgageCase
 
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, login
 
@@ -100,9 +100,9 @@ def test_legal_hold_blocks_closing_and_is_audited(client: TestClient, seeded: No
 def test_retention_report_excludes_held_cases_and_never_deletes(
     client: TestClient, seeded: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.core import config
+    from docket.core import config
 
-    monkeypatch.setenv("INTAKEFLOW_RETENTION_CLOSED_CASE_DAYS", "1")
+    monkeypatch.setenv("DOCKET_RETENTION_CLOSED_CASE_DAYS", "1")
     config.get_settings.cache_clear()
     h = login(client, INTAKE)
     admin = login(client, ADMIN)

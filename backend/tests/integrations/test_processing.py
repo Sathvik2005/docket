@@ -8,11 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.documents.models import Document, DocumentVersion
-from intakeflow.integrations.models import InboundEvent
-from intakeflow.jobs.models import ProcessingJob
-from intakeflow.storage.base import StorageError
+from docket.core.db import get_sessionmaker
+from docket.documents.models import Document, DocumentVersion
+from docket.integrations.models import InboundEvent
+from docket.jobs.models import ProcessingJob
+from docket.storage.base import StorageError
 
 from ..helpers import ADMIN, INTEGRATIONS, REVIEWER, login
 from .conftest import drain_inbound, event, send, unique_pdf
@@ -129,7 +129,7 @@ class FlakyStorage:
 
 
 def _flaky(monkeypatch: pytest.MonkeyPatch, failures: int) -> None:
-    from intakeflow import worker
+    from docket import worker
 
     real = worker.storage_from_settings
     flaky = FlakyStorage(real(), failures)
@@ -159,9 +159,9 @@ def test_transient_failure_retries_then_succeeds(
 def test_retries_are_bounded_then_dead_lettered(
     client: TestClient, seeded: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.integrations.settings import get_webhook_settings
+    from docket.integrations.settings import get_webhook_settings
 
-    monkeypatch.setenv("INTAKEFLOW_WEBHOOK_MAX_ATTEMPTS", "2")
+    monkeypatch.setenv("DOCKET_WEBHOOK_MAX_ATTEMPTS", "2")
     get_webhook_settings.cache_clear()
     ev = accepted(client, event())
     _flaky(monkeypatch, failures=100)
@@ -172,10 +172,10 @@ def test_retries_are_bounded_then_dead_lettered(
 
 
 def test_stale_worker_cannot_overwrite_newer_state(client: TestClient, seeded: None) -> None:
-    from intakeflow.core.config import get_settings
-    from intakeflow.integrations import handler
-    from intakeflow.jobs import queue
-    from intakeflow.storage.deps import storage_from_settings
+    from docket.core.config import get_settings
+    from docket.integrations import handler
+    from docket.jobs import queue
+    from docket.storage.deps import storage_from_settings
 
     ev = accepted(client, event())
     sessions = get_sessionmaker()
@@ -334,8 +334,8 @@ def test_manual_resolution(client: TestClient, seeded: None) -> None:
 def test_payload_purge_respects_retention_and_keeps_dead_letters(
     client: TestClient, seeded: None
 ) -> None:
-    from intakeflow.core.clock import utcnow
-    from intakeflow.integrations.service import purge_payloads
+    from docket.core.clock import utcnow
+    from docket.integrations.service import purge_payloads
 
     done = accepted(client, event(event_type="partner.ping"))
     dead = dead_lettered(client)

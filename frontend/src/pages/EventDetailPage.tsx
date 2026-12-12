@@ -210,7 +210,7 @@ export function EventDetailPage() {
             onConfirm={(r) => void confirmResolve(r)}
             onCancel={() => setResolving(false)}
           >
-            <p>The event is marked resolved and is not processed again. Use this after handling it outside IntakeFlow.</p>
+            <p>The event is marked resolved and is not processed again. Use this after handling it outside Docket.</p>
           </ConfirmDialog>
         </section>
       )}

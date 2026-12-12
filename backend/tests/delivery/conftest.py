@@ -18,16 +18,16 @@ def delivery_env(
     live_url: str,
     seeded: None,
 ) -> Iterator[str]:
-    from intakeflow.core.config import get_settings
-    from intakeflow.core.db import get_engine
+    from docket.core.config import get_settings
+    from docket.core.db import get_engine
 
     for k, v in {
-        "INTAKEFLOW_DELIVERY_RETRY_BASE_S": "0.001",
-        "INTAKEFLOW_DELIVERY_RETRY_CAP_S": "0.002",
-        "INTAKEFLOW_DELIVERY_RETRY_AFTER_CAP_S": "0.05",
-        "INTAKEFLOW_DELIVERY_READ_TIMEOUT_S": "1.0",
-        "INTAKEFLOW_DELIVERY_CONNECT_TIMEOUT_S": "1.0",
-        "INTAKEFLOW_DELIVERY_MAX_ATTEMPTS": "4",
+        "DOCKET_DELIVERY_RETRY_BASE_S": "0.001",
+        "DOCKET_DELIVERY_RETRY_CAP_S": "0.002",
+        "DOCKET_DELIVERY_RETRY_AFTER_CAP_S": "0.05",
+        "DOCKET_DELIVERY_READ_TIMEOUT_S": "1.0",
+        "DOCKET_DELIVERY_CONNECT_TIMEOUT_S": "1.0",
+        "DOCKET_DELIVERY_MAX_ATTEMPTS": "4",
     }.items():
         monkeypatch.setenv(k, v)
     get_settings.cache_clear()

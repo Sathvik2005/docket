@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from intakeflow.classification import (
+from docket.classification import (
     ConservationError,
     InputError,
     PageInput,
@@ -12,7 +12,7 @@ from intakeflow.classification import (
     classify_package,
     engine,
 )
-from intakeflow.classification.models import (
+from docket.classification.models import (
     BoundaryDecision,
     CompletenessState,
     GradeLevel,

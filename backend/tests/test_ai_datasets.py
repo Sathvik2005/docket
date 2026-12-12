@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow import synthetic
-from intakeflow import synthetic_mortgage as sm
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.worker import drain
+from docket import synthetic
+from docket import synthetic_mortgage as sm
+from docket.core.db import get_sessionmaker
+from docket.worker import drain
 
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, login
 

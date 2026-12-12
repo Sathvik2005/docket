@@ -1,4 +1,4 @@
-# IntakeFlow documentation
+# Docket documentation
 
 Start with the [project README](../README.md) for prerequisites, quick start and the test and lint commands. Then follow the [demo walkthrough](guides/demo-walkthrough.md).
 
@@ -9,7 +9,7 @@ Start with the [project README](../README.md) for prerequisites, quick start and
 | [Demo walkthrough](guides/demo-walkthrough.md) | The full flow from upload to delivery and recovery, with recorded output, a script and console screenshots |
 | [API usage](guides/api-usage.md) | Auth, errors, correlation IDs, pagination, 202 semantics, idempotency, concurrency, with curl examples |
 | [Authentication and roles](guides/auth-and-roles.md) | Local tokens, seeded users, roles, tenants, what is audited |
-| [Failure laboratory](guides/failure-lab.md) | Driving partner faults and seeing how IntakeFlow classifies, retries, dead-letters and replays |
+| [Failure laboratory](guides/failure-lab.md) | Driving partner faults and seeing how Docket classifies, retries, dead-letters and replays |
 | [Troubleshooting](guides/troubleshooting.md) | Symptoms, causes and fixes |
 | [Webhooks](integrations/webhooks.md) | Inbound partner contract: signing, deduplication, status codes, event explorer |
 | [Simulated partner](partner-sim.md) | The local claims API, its idempotency and fault scenarios |
@@ -17,7 +17,7 @@ Start with the [project README](../README.md) for prerequisites, quick start and
 
 ## Reference (generated from the code)
 
-These files are written by `cd backend && uv run python -m intakeflow.docsgen`. `tests/test_docs_current.py` fails when they drift from the code, so do not edit them by hand.
+These files are written by `cd backend && uv run python -m docket.docsgen`. `tests/test_docs_current.py` fails when they drift from the code, so do not edit them by hand.
 
 - [Endpoints](reference/endpoints.md): every route, with its permission and success status.
 - [Error codes](reference/error-codes.md): every problem `code`, with its status.

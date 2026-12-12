@@ -34,7 +34,7 @@ def test_valid_claim_is_accepted_and_readable(sim: TestClient) -> None:
 
 
 def test_claim_number_is_deterministic_per_key(sim: TestClient) -> None:
-    from intakeflow.partner_sim.service import claim_number_for
+    from docket.partner_sim.service import claim_number_for
 
     r = sim.post(URL, json=claim(), headers={**auth(), "Idempotency-Key": "key-determ-1"})
     assert r.json()["claim_number"] == claim_number_for("key-determ-1")
@@ -74,9 +74,9 @@ def test_malformed_claim_number_is_422(sim: TestClient) -> None:
 def test_unconfigured_partner_answers_503_not_open_access(
     sim: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.partner_sim.settings import get_sim_settings
+    from docket.partner_sim.settings import get_sim_settings
 
-    monkeypatch.delenv("INTAKEFLOW_PARTNER_SIM_API_TOKEN")
+    monkeypatch.delenv("DOCKET_PARTNER_SIM_API_TOKEN")
     get_sim_settings.cache_clear()
     r = sim.post(URL, json=claim(), headers={"Idempotency-Key": "key-0001"})
     assert r.status_code == 503
@@ -86,9 +86,9 @@ def test_unconfigured_partner_answers_503_not_open_access(
 def test_placeholder_token_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     from pydantic import ValidationError
 
-    from intakeflow.partner_sim.settings import PartnerSimSettings
+    from docket.partner_sim.settings import PartnerSimSettings
 
-    monkeypatch.setenv("INTAKEFLOW_PARTNER_SIM_API_TOKEN", "change-me-partner-token")
+    monkeypatch.setenv("DOCKET_PARTNER_SIM_API_TOKEN", "change-me-partner-token")
     with pytest.raises(ValidationError):
         PartnerSimSettings()
 
@@ -186,7 +186,7 @@ def test_correlation_id_is_stored_with_the_receipt(sim: TestClient) -> None:
 def test_logs_never_contain_token_or_claim_content(
     sim: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from intakeflow.core.logging import JsonFormatter
+    from docket.core.logging import JsonFormatter
 
     caplog.set_level(logging.DEBUG)
     sim.post(URL, json=claim(), headers={**auth(), "Idempotency-Key": "key-0001"})

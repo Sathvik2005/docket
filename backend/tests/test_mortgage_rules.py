@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.mortgage import rules_engine as engine
+from docket.core.db import get_sessionmaker
+from docket.mortgage import rules_engine as engine
 
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, SENIOR, login
 

@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 
-from intakeflow.classification import Policy, ProfileSet, classify_package
-from intakeflow.classification.models import BoundaryDecision, GradeLevel, IdentitySource, Routing
-from intakeflow.classification.voters import BoundaryVoteRequest, IdentityVoteRequest, Vote
+from docket.classification import Policy, ProfileSet, classify_package
+from docket.classification.models import BoundaryDecision, GradeLevel, IdentitySource, Routing
+from docket.classification.voters import BoundaryVoteRequest, IdentityVoteRequest, Vote
 
 from .texts import invoice, j, look_alike, pages_from
 

@@ -15,16 +15,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from intakeflow import synthetic
-from intakeflow.core.config import get_settings
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.core.logging import REDACTED, JsonFormatter, redact
-from intakeflow.delivery.models import DeliveryOperation
-from intakeflow.documents.models import DocumentVersion, ProcessingAttempt
-from intakeflow.integrations.models import InboundEvent
-from intakeflow.usage import pricing
-from intakeflow.usage.models import ProviderUsageRecord
-from intakeflow.worker import drain
+from docket import synthetic
+from docket.core.config import get_settings
+from docket.core.db import get_sessionmaker
+from docket.core.logging import REDACTED, JsonFormatter, redact
+from docket.delivery.models import DeliveryOperation
+from docket.documents.models import DocumentVersion, ProcessingAttempt
+from docket.integrations.models import InboundEvent
+from docket.usage import pricing
+from docket.usage.models import ProviderUsageRecord
+from docket.worker import drain
 
 from ..helpers import GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, login
 from ..integrations.conftest import SECRET, SECRET_ENV, event, send
@@ -67,7 +67,7 @@ def approve(client: TestClient, doc_id: str) -> None:
 
 @pytest.fixture
 def webhook_secret(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    from intakeflow.integrations.settings import get_webhook_settings
+    from docket.integrations.settings import get_webhook_settings
 
     monkeypatch.setenv(SECRET_ENV, SECRET)
     get_webhook_settings.cache_clear()
@@ -145,7 +145,7 @@ def test_trace_follows_one_claim_from_webhook_to_partner_receipt(
 def test_trace_reports_a_missing_link(client: TestClient) -> None:
     from sqlalchemy import delete
 
-    from intakeflow.delivery.models import OutboxMessage
+    from docket.delivery.models import OutboxMessage
 
     doc_id = approve_claim(client)
     with get_sessionmaker().begin() as s:
@@ -209,13 +209,13 @@ class _HostedOcr:
     """A stand-in hosted provider: reads the text layer and reports usage like an API would."""
 
     def __init__(self, name: str, report: bool) -> None:
-        from intakeflow.providers.text import PdfTextLayer
+        from docket.providers.text import PdfTextLayer
 
         self._inner = PdfTextLayer()
         self.name, self.version, self._report = name, f"{name}-2026-10", report
 
     def read(self, data: bytes) -> Any:
-        from intakeflow.providers.text import TextResult
+        from docket.providers.text import TextResult
 
         res = self._inner.read(data)
         usage: dict[str, Any] = {"pages": len(res.pages)}
@@ -227,7 +227,7 @@ class _HostedOcr:
 def test_provider_reported_usage_is_actual_and_priced_from_the_versioned_file(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from intakeflow.processing import pipeline
+    from docket.processing import pipeline
 
     table = json.loads(pricing.DEFAULT_FILE.read_text())
     table["version"] = "test-hosted-1"
@@ -237,7 +237,7 @@ def test_provider_reported_usage_is_actual_and_priced_from_the_versioned_file(
     }
     file = tmp_path / "pricing.json"
     file.write_text(json.dumps(table))
-    monkeypatch.setenv("INTAKEFLOW_PRICING_FILE", str(file))
+    monkeypatch.setenv("DOCKET_PRICING_FILE", str(file))
     get_settings.cache_clear()
 
     monkeypatch.setattr(pipeline, "provider_for", lambda mime: _HostedOcr("hosted_ocr", True))
@@ -277,7 +277,7 @@ def test_usage_is_recorded_for_failed_attempts_too(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A hosted provider bills a call even when a later stage fails the attempt."""
-    from intakeflow.processing import pipeline
+    from docket.processing import pipeline
 
     def broken_extract(ctx: Any) -> None:
         raise pipeline.PermanentError("invalid_model_output", "simulated")
@@ -374,7 +374,7 @@ def test_upload_rejection_is_audited_without_the_file_name(client: TestClient) -
 def test_alerts_use_configurable_thresholds(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("INTAKEFLOW_ALERT_REVIEW_BACKLOG_MAX", "100000")
+    monkeypatch.setenv("DOCKET_ALERT_REVIEW_BACKLOG_MAX", "100000")
     get_settings.cache_clear()
     alerts = {a["name"]: a for a in metrics(client)["alerts"]}
     assert set(alerts) == {
@@ -393,7 +393,7 @@ def test_alerts_use_configurable_thresholds(
     # one more document waiting for review
     _upload(client, synthetic.text_pdf(synthetic.claim_form_pages(claim_reference=_ref())))
     drain("processing")
-    monkeypatch.setenv("INTAKEFLOW_ALERT_REVIEW_BACKLOG_MAX", "0")
+    monkeypatch.setenv("DOCKET_ALERT_REVIEW_BACKLOG_MAX", "0")
     get_settings.cache_clear()
     alerts = {a["name"]: a for a in metrics(client)["alerts"]}
     assert alerts["review_backlog"]["firing"] and alerts["review_backlog"]["value"] >= 1
@@ -403,7 +403,7 @@ def test_alerts_use_configurable_thresholds(
 
 
 def test_evaluation_results_are_stored_and_shown_with_their_disclaimer(client: TestClient) -> None:
-    from intakeflow.evaluation.__main__ import main
+    from docket.evaluation.__main__ import main
 
     assert main(["run", "--suite", "all"]) == 0
     ev = metrics(client)["evaluation"]
@@ -425,7 +425,7 @@ def test_evaluation_results_are_stored_and_shown_with_their_disclaimer(client: T
 def test_field_evaluation_is_deterministic() -> None:
     from datetime import date
 
-    from intakeflow.evaluation import fields
+    from docket.evaluation import fields
 
     a = fields.evaluate(date(2026, 10, 26))
     b = fields.evaluate(date(2026, 10, 26))
@@ -485,7 +485,7 @@ def test_full_workflow_logs_carry_no_secrets_or_claim_values(
     assert out, "expected log lines"
     for line in out.splitlines():
         json.loads(line)  # every line is structured JSON
-    token = __import__("os").environ["INTAKEFLOW_PARTNER_SIM_API_TOKEN"]
+    token = __import__("os").environ["DOCKET_PARTNER_SIM_API_TOKEN"]
     for secret in (CLAIMANT, ref, token, "1,274.40", "POL-NW-123456"):
         assert secret not in out, secret
     assert op.idempotency_key in out or op.correlation_id in out  # IDs are what logs carry

@@ -1,4 +1,4 @@
-/* IntakeFlow design system. One palette source via light-dark(): the theme is just `color-scheme`
+/* Docket design system. One palette source via light-dark(): the theme is just `color-scheme`
    (OS preference by default; Settings sets data-theme). Text pairs meet WCAG AA in both themes.
    Layers: 1 tokens, 2 base, 3 layout/shell, 4 components, 5 pages, 6 responsive. */
 :root {

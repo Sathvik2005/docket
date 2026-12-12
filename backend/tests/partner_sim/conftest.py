@@ -19,9 +19,9 @@ TOKEN = "sim-test-token-" + "y" * 24
 
 
 def make_app() -> FastAPI:
-    from intakeflow.core.correlation import CorrelationIdMiddleware
-    from intakeflow.core.errors import install_error_handlers
-    from intakeflow.partner_sim import router
+    from docket.core.correlation import CorrelationIdMiddleware
+    from docket.core.errors import install_error_handlers
+    from docket.partner_sim import router
 
     app = FastAPI()
     app.add_middleware(CorrelationIdMiddleware)
@@ -51,12 +51,12 @@ def auth(token: str = TOKEN) -> dict[str, str]:
 
 @pytest.fixture
 def sim_env(env: None, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    from intakeflow.core.db import get_engine
-    from intakeflow.partner_sim.settings import get_sim_settings
+    from docket.core.db import get_engine
+    from docket.partner_sim.settings import get_sim_settings
 
-    monkeypatch.setenv("INTAKEFLOW_PARTNER_SIM_API_TOKEN", TOKEN)
-    monkeypatch.setenv("INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED", "true")
-    monkeypatch.setenv("INTAKEFLOW_PARTNER_SIM_MAX_DELAY_MS", "5000")
+    monkeypatch.setenv("DOCKET_PARTNER_SIM_API_TOKEN", TOKEN)
+    monkeypatch.setenv("DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED", "true")
+    monkeypatch.setenv("DOCKET_PARTNER_SIM_MAX_DELAY_MS", "5000")
     get_sim_settings.cache_clear()
     with get_engine().begin() as conn:
         conn.execute(

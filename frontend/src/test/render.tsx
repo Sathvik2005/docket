@@ -7,7 +7,7 @@ import { TEST_TOKEN } from "./server";
 
 /** Renders the whole console at `path`, signed in as the test user unless `signedIn` is false. */
 export function renderApp(path = "/", { signedIn = true } = {}) {
-  if (signedIn) sessionStorage.setItem("intakeflow.devToken", TEST_TOKEN);
+  if (signedIn) sessionStorage.setItem("docket.devToken", TEST_TOKEN);
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>

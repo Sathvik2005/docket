@@ -4,8 +4,8 @@ Three tracks can run in parallel with the main thread (which owns M03 auth/audit
 
 ## Rules for every track
 
-- Clone `/mnt/project-files/intakeflow.git` (first run `git config --global --add safe.directory /mnt/project-files/intakeflow.git`). Work on branch `track-<letter>-<name>`, push the branch, **never push `main`**; the main thread merges.
-- Do not edit `backend/src/intakeflow/{core,identity,audit}/`, `main.py`, or existing migrations. Need a change there? Ask the main thread.
+- Clone `/mnt/project-files/docket.git` (first run `git config --global --add safe.directory /mnt/project-files/docket.git`). Work on branch `track-<letter>-<name>`, push the branch, **never push `main`**; the main thread merges.
+- Do not edit `backend/src/docket/{core,identity,audit}/`, `main.py`, or existing migrations. Need a change there? Ask the main thread.
 - Read `docs/design/` and `docs/traceability.md` first. Report in the milestone format (what changed, files, actual test results, limitations, risks, next step). Never invent results. Synthetic data only.
 - Services: start `dockerd` if needed, then `docker compose up -d postgres redis`. Backend checks: `uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy`.
 
@@ -13,7 +13,7 @@ Three tracks can run in parallel with the main thread (which owns M03 auth/audit
 
 Design: docs 05, 05a, 08. **Pure library**: no DB, no HTTP, no migrations.
 
-- Folders: `backend/src/intakeflow/classification/`, `backend/profiles/*.yaml`, `backend/tests/classification/`, `backend/tests/scenarios/`.
+- Folders: `backend/src/docket/classification/`, `backend/profiles/*.yaml`, `backend/tests/classification/`, `backend/tests/scenarios/`.
 - Contract: `classify_package(pages: list[PageInput], profiles: ProfileSet, policy: Policy) -> ClassifiedInventory`.
   `PageInput = (source_page_number, text, optional word boxes, optional image hash)`.
   Output: six decisions with independent grades per doc 05 (per-page identity with evidence refs; per-transition boundary CONTINUE/START_NEW/AMBIGUOUS; instances; sequence findings; four-state completeness; typed anomalies; holds; page-conservation assert; effective config hash; engine version).
@@ -24,7 +24,7 @@ Design: docs 05, 05a, 08. **Pure library**: no DB, no HTTP, no migrations.
 
 ## Track B: simulated partner claims API (Prompt 10, partner side)
 
-- Folders: `backend/src/intakeflow/partner_sim/`, `backend/tests/partner_sim/`, one new migration `backend/migrations/versions/b001_partner_sim.py` (revision `b001`, down_revision `"0001"`; main thread re-chains on merge). Tables prefixed `sim_`.
+- Folders: `backend/src/docket/partner_sim/`, `backend/tests/partner_sim/`, one new migration `backend/migrations/versions/b001_partner_sim.py` (revision `b001`, down_revision `"0001"`; main thread re-chains on merge). Tables prefixed `sim_`.
 - Expose `router: APIRouter` (main thread mounts it at `/sim/partner`):
   - `POST /claims` requires `Authorization` and `Idempotency-Key`; validates the record; stores key + request hash + response; repeat with same key and body returns the original response; same key with different body → 409.
   - `GET /claims/{claim_number}`, `GET /_status` (test-only receipts), `PUT /_scenario` (fault injection).

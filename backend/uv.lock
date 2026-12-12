@@ -237,7 +237,7 @@ wheels = [
 ]
 
 [[package]]
-name = "intakeflow"
+name = "docket"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [

@@ -9,14 +9,14 @@ from pypdf import PdfWriter
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import OperationalError
 
-from intakeflow.core.clock import utcnow
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.documents import service
-from intakeflow.documents.models import Document, LifecycleEvent
-from intakeflow.jobs.models import ProcessingJob
-from intakeflow.storage.base import StorageError
-from intakeflow.storage.deps import get_storage, storage_from_settings
-from intakeflow.worker import drain
+from docket.core.clock import utcnow
+from docket.core.db import get_sessionmaker
+from docket.documents import service
+from docket.documents.models import Document, LifecycleEvent
+from docket.jobs.models import ProcessingJob
+from docket.storage.base import StorageError
+from docket.storage.deps import get_storage, storage_from_settings
+from docket.worker import drain
 
 from . import fixtures
 from .helpers import GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, login
@@ -110,9 +110,9 @@ def test_invalid_uploads_create_nothing(
 
 
 def test_oversized_upload(client: TestClient, seeded: None, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from intakeflow.core import config
+    from docket.core import config
 
-    monkeypatch.setenv("INTAKEFLOW_MAX_UPLOAD_BYTES", "2048")
+    monkeypatch.setenv("DOCKET_MAX_UPLOAD_BYTES", "2048")
     config.get_settings.cache_clear()
     r = upload(client, fixtures.pdf(1) + b"\n%" + b"x" * 5000)
     assert r.status_code == 413 and r.json()["code"] == "payload_too_large"
@@ -164,7 +164,7 @@ def test_redis_down_still_accepts_and_work_is_not_lost(
 ) -> None:
     from redis import Redis
 
-    from intakeflow.jobs import queue
+    from docket.jobs import queue
 
     monkeypatch.setattr(
         queue,
@@ -198,11 +198,11 @@ def test_duplicate_detection_is_tenant_scoped(client: TestClient, seeded: None) 
 
 
 def test_duplicate_window_zero_disables_flag(client: TestClient, seeded: None, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from intakeflow.core import config
+    from docket.core import config
 
     data = unique_pdf()
     upload(client, data)
-    monkeypatch.setenv("INTAKEFLOW_DUPLICATE_WINDOW_DAYS", "0")
+    monkeypatch.setenv("DOCKET_DUPLICATE_WINDOW_DAYS", "0")
     config.get_settings.cache_clear()
     assert upload(client, data).json()["possible_duplicate_of"] is None
 

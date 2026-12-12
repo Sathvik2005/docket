@@ -5,9 +5,9 @@ import httpx
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from intakeflow.providers import ocr
-from intakeflow.providers.text import ProviderError, ProviderUnavailable
-from intakeflow.providers.vlm import OllamaVlm
+from docket.providers import ocr
+from docket.providers.text import ProviderError, ProviderUnavailable
+from docket.providers.vlm import OllamaVlm
 
 needs_tesseract = pytest.mark.skipif(
     ocr.find_tesseract() is None, reason="tesseract is not installed"
@@ -44,7 +44,7 @@ def test_tesseract_reads_an_image_with_boxes_and_confidence() -> None:
 
 @needs_tesseract
 def test_scanned_pdf_pages_fall_back_to_ocr_and_text_pages_do_not() -> None:
-    from intakeflow import synthetic
+    from docket import synthetic
 
     buf = io.BytesIO()
     page_image().save(buf, "PDF")  # image-only PDF: no text layer

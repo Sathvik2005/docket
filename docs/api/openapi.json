@@ -458,7 +458,7 @@
             "type": "boolean"
           },
           "seed": {
-            "default": "intakeflow",
+            "default": "docket",
             "maxLength": 64,
             "title": "Seed",
             "type": "string"
@@ -856,7 +856,7 @@
           },
           "versions": {
             "items": {
-              "$ref": "#/components/schemas/intakeflow__api__ai_studio__VersionOut"
+              "$ref": "#/components/schemas/docket__api__ai_studio__VersionOut"
             },
             "title": "Versions",
             "type": "array"
@@ -1011,7 +1011,7 @@
           "current_version": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/intakeflow__api__documents__VersionOut"
+                "$ref": "#/components/schemas/docket__api__documents__VersionOut"
               },
               {
                 "type": "null"
@@ -1706,7 +1706,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/intakeflow__integrations__router__EventOut"
+              "$ref": "#/components/schemas/docket__integrations__router__EventOut"
             },
             "title": "Items",
             "type": "array"
@@ -5012,7 +5012,7 @@
         "title": "VersionedBody",
         "type": "object"
       },
-      "intakeflow__api__ai_studio__VersionOut": {
+      "docket__api__ai_studio__VersionOut": {
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -5060,7 +5060,7 @@
         "title": "VersionOut",
         "type": "object"
       },
-      "intakeflow__api__deliveries__ReplayBody": {
+      "docket__api__deliveries__ReplayBody": {
         "properties": {
           "reason": {
             "maxLength": 500,
@@ -5075,7 +5075,7 @@
         "title": "ReplayBody",
         "type": "object"
       },
-      "intakeflow__api__documents__VersionOut": {
+      "docket__api__documents__VersionOut": {
         "properties": {
           "attempts": {
             "anyOf": [
@@ -5128,7 +5128,7 @@
         "title": "VersionOut",
         "type": "object"
       },
-      "intakeflow__api__improvement__ReplayBody": {
+      "docket__api__improvement__ReplayBody": {
         "properties": {
           "as_of": {
             "anyOf": [
@@ -5165,7 +5165,7 @@
         "title": "ReplayBody",
         "type": "object"
       },
-      "intakeflow__api__mortgage_events__EventOut": {
+      "docket__api__mortgage_events__EventOut": {
         "properties": {
           "actor_id": {
             "anyOf": [
@@ -5312,7 +5312,7 @@
         "title": "EventOut",
         "type": "object"
       },
-      "intakeflow__api__mortgage_rules__DecisionBody": {
+      "docket__api__mortgage_rules__DecisionBody": {
         "properties": {
           "approve": {
             "title": "Approve",
@@ -5331,7 +5331,7 @@
         "title": "DecisionBody",
         "type": "object"
       },
-      "intakeflow__api__reviews__DecisionBody": {
+      "docket__api__reviews__DecisionBody": {
         "properties": {
           "comment": {
             "anyOf": [
@@ -5386,7 +5386,7 @@
         "title": "DecisionBody",
         "type": "object"
       },
-      "intakeflow__integrations__router__EventOut": {
+      "docket__integrations__router__EventOut": {
         "properties": {
           "attempts": {
             "title": "Attempts",
@@ -5667,7 +5667,7 @@
     }
   },
   "info": {
-    "title": "IntakeFlow",
+    "title": "Docket",
     "version": "0.2.0"
   },
   "openapi": "3.1.0",
@@ -5708,7 +5708,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/intakeflow__api__ai_studio__VersionOut"
+                  "$ref": "#/components/schemas/docket__api__ai_studio__VersionOut"
                 }
               }
             },
@@ -6040,7 +6040,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/intakeflow__api__ai_studio__VersionOut"
+                  "$ref": "#/components/schemas/docket__api__ai_studio__VersionOut"
                 }
               }
             },
@@ -6509,7 +6509,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/intakeflow__api__deliveries__ReplayBody"
+                "$ref": "#/components/schemas/docket__api__deliveries__ReplayBody"
               }
             }
           },
@@ -7427,7 +7427,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/intakeflow__api__documents__VersionOut"
+                    "$ref": "#/components/schemas/docket__api__documents__VersionOut"
                   },
                   "title": "Response List Versions Api V1 Documents  Document Id  Versions Get",
                   "type": "array"
@@ -8235,7 +8235,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/intakeflow__api__improvement__ReplayBody"
+                "$ref": "#/components/schemas/docket__api__improvement__ReplayBody"
               }
             }
           },
@@ -9109,7 +9109,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/intakeflow__api__mortgage_events__EventOut"
+                    "$ref": "#/components/schemas/docket__api__mortgage_events__EventOut"
                   },
                   "title": "Response Case Timeline Api V1 Mortgage Cases  Case Id  Events Get",
                   "type": "array"
@@ -9179,7 +9179,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/intakeflow__api__mortgage_events__EventOut"
+                  "$ref": "#/components/schemas/docket__api__mortgage_events__EventOut"
                 }
               }
             },
@@ -9609,7 +9609,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/intakeflow__api__mortgage_events__EventOut"
+                  "$ref": "#/components/schemas/docket__api__mortgage_events__EventOut"
                 }
               }
             },
@@ -10535,7 +10535,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/intakeflow__api__mortgage_rules__DecisionBody"
+                "$ref": "#/components/schemas/docket__api__mortgage_rules__DecisionBody"
               }
             }
           },
@@ -11715,7 +11715,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/intakeflow__api__reviews__DecisionBody"
+                "$ref": "#/components/schemas/docket__api__reviews__DecisionBody"
               }
             }
           },

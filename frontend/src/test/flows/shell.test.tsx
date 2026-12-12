@@ -11,7 +11,7 @@ describe("sign-in", () => {
   it("signs in a seeded user through dev-token and /me", async () => {
     const user = userEvent.setup();
     renderApp("/", { signedIn: false });
-    expect(screen.getByRole("heading", { name: "Sign in to IntakeFlow" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sign in to Docket" })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Riley Reviewer/ }));
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Overview", level: 1 })).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe("sign-in", () => {
     server.use(http.get("*/api/v1/documents", () => HttpResponse.json({ title: "Authentication required", status: 401, code: "unauthenticated" }, { status: 401 })));
     // The button reads "Refreshing…" until the first list has loaded; wait for it to settle.
     await userEvent.click(await screen.findByRole("button", { name: "Refresh" }, { timeout: 5000 }));
-    expect(await screen.findByRole("heading", { name: "Sign in to IntakeFlow" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in to Docket" })).toBeInTheDocument();
     expect(screen.getByText(/session expired or was rejected/)).toBeInTheDocument();
   });
 });
@@ -92,7 +92,7 @@ describe("shell and navigation", () => {
     await user.click(docs);
     expect(docs).toHaveAttribute("aria-expanded", "false");
     expect(within(nav).queryByRole("link", { name: "Document inbox" })).not.toBeInTheDocument();
-    expect(JSON.parse(store.get("intakeflow.nav.collapsed") ?? "[]")).toContain("Documents");
+    expect(JSON.parse(store.get("docket.nav.collapsed") ?? "[]")).toContain("Documents");
     expect(within(nav).getByRole("button", { name: "Monitor" })).toBeDisabled(); // holds the active page
     await user.click(docs);
     expect(within(nav).getByRole("link", { name: "Document inbox" })).toBeInTheDocument();

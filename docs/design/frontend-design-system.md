@@ -45,7 +45,7 @@ Status is never colour-only: badges carry text.
   Admin (data in `components/nav.ts`; labels and routes are unchanged).
 - Planned pages carry `soon: true`: a "Soon" tag beside the link, not inside it.
 - Groups collapse (button with `aria-expanded`); the choice is remembered in `localStorage`
-  (`intakeflow.nav.collapsed`), and the group holding the current page cannot be collapsed.
+  (`docket.nav.collapsed`), and the group holding the current page cannot be collapsed.
 - Top bar: brand, a "Synthetic data" pill, a theme cycle (Light/Dark/System), and a user chip
   (initials, name, role). The side nav is sticky and scrolls on its own; on narrow screens it is a
   slide-in menu and the chip/pill collapse.

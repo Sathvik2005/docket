@@ -220,7 +220,7 @@ function EvaluationCard({ title, run }: { title: string; run: EvaluationRun | nu
     <div>
       <h3>{title}</h3>
       {!run ? (
-        <p className="small">No evaluation run stored yet. Run <code>python -m intakeflow.evaluation run</code>.</p>
+        <p className="small">No evaluation run stored yet. Run <code>python -m docket.evaluation run</code>.</p>
       ) : (
         <>
           <p className="notice small" role="note" aria-label={`${title} disclaimer`}>

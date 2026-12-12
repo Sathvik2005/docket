@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 from redis import Redis
 
-from intakeflow.core.db import get_engine, make_engine
-from intakeflow.core.redis import get_redis
+from docket.core.db import get_engine, make_engine
+from docket.core.redis import get_redis
 
 
 def test_health_ok(client: TestClient) -> None:
@@ -49,11 +49,11 @@ def test_redis_down_is_degraded_not_unready(client: TestClient) -> None:
 
 
 def test_unwritable_storage_makes_ready_fail(client: TestClient, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
-    from intakeflow.core import config
+    from docket.core import config
 
     blocker = tmp_path / "file"
     blocker.write_text("x")
-    monkeypatch.setenv("INTAKEFLOW_STORAGE_DIR", str(blocker / "sub"))
+    monkeypatch.setenv("DOCKET_STORAGE_DIR", str(blocker / "sub"))
     config.get_settings.cache_clear()
     r = client.get("/api/v1/ready")
     assert r.status_code == 503

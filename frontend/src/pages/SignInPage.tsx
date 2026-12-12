@@ -24,7 +24,7 @@ export function SignInPage({ notice }: { notice?: string }) {
   return (
     <main id="main" className="signin">
       <form className="card signin-card" onSubmit={submit} aria-labelledby={`${id}-title`}>
-        <h1 id={`${id}-title`}>Sign in to IntakeFlow</h1>
+        <h1 id={`${id}-title`}>Sign in to Docket</h1>
         <p className="muted">
           Local development sign-in for seeded fictional users. It works only when the API runs with{" "}
           <code>AUTH_MODE=local</code> and is not a production mechanism.

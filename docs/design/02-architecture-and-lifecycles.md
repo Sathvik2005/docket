@@ -2,10 +2,10 @@
 
 ## Shape: modular monolith plus workers
 
-One Python package (`intakeflow`) deployed as two process types from the same image:
+One Python package (`docket`) deployed as two process types from the same image:
 
 - **api**: FastAPI app serving `/api/v1/*`, the simulated partner under `/sim/partner/*` (local only), and nothing else.
-- **worker**: `python -m intakeflow.worker --queues processing,inbound,delivery,reconciliation`. Any number of replicas.
+- **worker**: `python -m docket.worker --queues processing,inbound,delivery,reconciliation`. Any number of replicas.
 
 Plus PostgreSQL, Redis, and the React frontend (static build, or Vite dev server).
 
@@ -42,7 +42,7 @@ flowchart LR
   DW -- HTTP + Idempotency-Key --> Sim
 ```
 
-### Modules (packages under `backend/src/intakeflow/`)
+### Modules (packages under `backend/src/docket/`)
 
 | Module | Responsibility | Could split out later? |
 |---|---|---|

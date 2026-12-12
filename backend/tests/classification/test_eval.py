@@ -4,9 +4,9 @@ from pathlib import Path
 
 import yaml
 
-from intakeflow.classification import ProfileSet
-from intakeflow.classification.__main__ import main
-from intakeflow.classification.eval import evaluate_dataset
+from docket.classification import ProfileSet
+from docket.classification.__main__ import main
+from docket.classification.eval import evaluate_dataset
 
 DATASET = Path(__file__).resolve().parents[1] / "scenarios"
 

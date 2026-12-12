@@ -1,4 +1,4 @@
-# IntakeFlow operations console
+# Docket operations console
 
 React + TypeScript + Vite console for the 12 pages in Prompt 14. It talks only to `/api/v1`
 (and, for the failure laboratory, the local simulated partner at `/sim/partner`).
@@ -11,8 +11,8 @@ npm run dev                       # proxies /api and /sim to http://localhost:80
 VITE_MOCK_API=true npm run dev    # also start the dev-only mock layer (see below)
 ```
 
-Sign in with one of the seeded fictional users (`python -m intakeflow.seed` in `backend/`). The picker calls
-`POST /api/v1/auth/dev-token`, which only works when the API runs with `INTAKEFLOW_AUTH_MODE=local`.
+Sign in with one of the seeded fictional users (`python -m docket.seed` in `backend/`). The picker calls
+`POST /api/v1/auth/dev-token`, which only works when the API runs with `DOCKET_AUTH_MODE=local`.
 The token is kept in `sessionStorage` for the tab and sent only as an `Authorization` header.
 
 ## Checks
@@ -38,7 +38,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 The mock layer (`src/mocks/`, [MSW](https://mswjs.io)) starts only when `import.meta.env.DEV` **and**
 `VITE_MOCK_API=true`. Production builds contain no mock code, and the service worker lives in `dev-public/`,
-which only the dev server serves. Every mock response carries `X-IntakeFlow-Data-Source: mock`; any section
+which only the dev server serves. Every mock response carries `X-Docket-Data-Source: mock`; any section
 whose data carried that header shows a **Mock data** banner, and the top bar shows **Mock API layer on**.
 Endpoints that are live are never intercepted. With the mock layer off, unbuilt endpoints show an honest
 error instead of data.

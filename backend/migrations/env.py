@@ -1,17 +1,17 @@
-"""Alembic environment. The database URL comes from INTAKEFLOW_DATABASE_URL (never alembic.ini)."""
+"""Alembic environment. The database URL comes from DOCKET_DATABASE_URL (never alembic.ini)."""
 
 import os
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import intakeflow.models  # noqa: F401  (register every table)
-from intakeflow.core.db import Base
+import docket.models  # noqa: F401  (register every table)
+from docket.core.db import Base
 
 config = context.config
-url = config.get_main_option("sqlalchemy.url") or os.environ.get("INTAKEFLOW_DATABASE_URL")
+url = config.get_main_option("sqlalchemy.url") or os.environ.get("DOCKET_DATABASE_URL")
 if not url:
-    raise RuntimeError("Set INTAKEFLOW_DATABASE_URL to run migrations")
+    raise RuntimeError("Set DOCKET_DATABASE_URL to run migrations")
 config.set_main_option("sqlalchemy.url", url)
 target_metadata = Base.metadata
 

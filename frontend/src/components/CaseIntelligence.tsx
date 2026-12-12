@@ -75,7 +75,7 @@ export function EventsPanel({ data, taxonomy }: { data: CaseDetail; taxonomy: Ta
     <section className="card" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>Event timeline</h2>
       <p className="muted small">
-        Events are append-only. Valid time is when it happened; recorded time is when IntakeFlow learned it. Sensitive events need
+        Events are append-only. Valid time is when it happened; recorded time is when Docket learned it. Sensitive events need
         evidence and authorization.
       </p>
       {events.state.kind === "loading" && <Loading />}
@@ -198,7 +198,7 @@ export function FactsPanel({ data }: { data: CaseDetail }) {
     <section className="card" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>Facts as of a date</h2>
       <p className="muted small">
-        Bitemporal view: what was true on a date (valid time) according to what IntakeFlow knew at a point in time (known-at). Leave both
+        Bitemporal view: what was true on a date (valid time) according to what Docket knew at a point in time (known-at). Leave both
         blank for the current view.
       </p>
       <div className="inline-form">

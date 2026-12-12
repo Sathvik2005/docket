@@ -1,17 +1,17 @@
 # Simulated partner and failure laboratory (Prompt 10, partner side)
 
-The simulated partner stands in for the downstream claims-management API that IntakeFlow delivers approved claims to. It lives in `backend/src/intakeflow/partner_sim/`, has its own tables (`sim_*`, migration `b001`) and its own settings, and shares nothing with the rest of the app except the database server. The delivery worker (M09) must reach it over real HTTP so the network path is exercised.
+The simulated partner stands in for the downstream claims-management API that Docket delivers approved claims to. It lives in `backend/src/docket/partner_sim/`, has its own tables (`sim_*`, migration `b001`) and its own settings, and shares nothing with the rest of the app except the database server. The delivery worker (M09) must reach it over real HTTP so the network path is exercised.
 
-It is **local/test only**. The main app mounts `intakeflow.partner_sim.router` at `/sim/partner` when `INTAKEFLOW_ENVIRONMENT` is `local` or `test`.
+It is **local/test only**. The main app mounts `docket.partner_sim.router` at `/sim/partner` when `DOCKET_ENVIRONMENT` is `local` or `test`.
 
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `INTAKEFLOW_PARTNER_SIM_API_TOKEN` | unset | Bearer token the partner expects (min 16 chars). While unset, every endpoint answers `503 partner_sim_not_configured` rather than accepting unauthenticated traffic. Values starting with `change-me` are refused. |
-| `INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED` | `false` | Allows `/_scenario`. Has effect only when the environment is `local` or `test`. |
-| `INTAKEFLOW_PARTNER_SIM_MAX_DELAY_MS` | `30000` | Cap on any injected delay (max 120000). |
-| `INTAKEFLOW_PARTNER_SIM_MAX_BODY_BYTES` | `65536` | Larger claim bodies get 413. |
+| `DOCKET_PARTNER_SIM_API_TOKEN` | unset | Bearer token the partner expects (min 16 chars). While unset, every endpoint answers `503 partner_sim_not_configured` rather than accepting unauthenticated traffic. Values starting with `change-me` are refused. |
+| `DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED` | `false` | Allows `/_scenario`. Has effect only when the environment is `local` or `test`. |
+| `DOCKET_PARTNER_SIM_MAX_DELAY_MS` | `30000` | Cap on any injected delay (max 120000). |
+| `DOCKET_PARTNER_SIM_MAX_BODY_BYTES` | `65536` | Larger claim bodies get 413. |
 
 Both fault-injection conditions are checked on **every request**, not only when a scenario is set: if injection is turned off or the environment changes, a scenario still stored in `sim_scenarios` is ignored.
 
@@ -63,7 +63,7 @@ The claim number is derived from the idempotency key (`SIM-` + first 16 hex of i
 | Same key, different body | `409 idempotency_key_reused` | none; the stored result is unchanged |
 | Concurrent requests with the same key | one `201`, the rest replays | one claim (transaction-scoped advisory lock on the key) |
 | Invalid record (`400`/`422`) | error | none, and the key is **not** stored, so a corrected record may reuse it |
-| Different keys for the same document | `201` each | two claims. A real partner can't know these are the same operation; `_status.duplicate_external_document_ids` exposes it for reconciliation. This is why IntakeFlow must reuse the same key for retries and replays (design 03 `delivery_operations.idempotency_key`). |
+| Different keys for the same document | `201` each | two claims. A real partner can't know these are the same operation; `_status.duplicate_external_document_ids` exposes it for reconciliation. This is why Docket must reuse the same key for retries and replays (design 03 `delivery_operations.idempotency_key`). |
 
 ## Fault scenarios
 
@@ -105,7 +105,7 @@ Every submission is recorded in `sim_request_log` with its outcome (`accepted`, 
 
 ## Prompt 10 demonstration scenarios: status
 
-The nine demonstrations are end-to-end: they need the delivery engine (M09) on the IntakeFlow side. This track delivers the partner side and proves it with automated tests; the end-to-end evidence is recorded when M09 lands.
+The nine demonstrations are end-to-end: they need the delivery engine (M09) on the Docket side. This track delivers the partner side and proves it with automated tests; the end-to-end evidence is recorded when M09 lands.
 
 | # | Demonstration | Partner side (this track) | End to end |
 |---|---|---|---|
@@ -116,7 +116,7 @@ The nine demonstrations are end-to-end: they need the delivery engine (M09) on t
 | 5 | Same webhook multiple times | inbound side, not the partner (M08) | PASS (Track D webhook dedupe tests) |
 | 6 | Retries exhausted, DLQ | `outage` without limit (`test_outage_returns_503_until_changed`) | PASS `test_retries_exhausted_go_to_the_dead_letter_queue` |
 | 7 | Operator replays safely | replays with the same key: `test_repeat_with_same_key_and_body_returns_original_response` | PASS `test_operator_replay_reuses_the_key_and_is_permission_checked` |
-| 8 | Stale worker overwrite | IntakeFlow-side fencing, not the partner | PASS `test_stale_worker_cannot_overwrite_a_newer_claim` |
+| 8 | Stale worker overwrite | Docket-side fencing, not the partner | PASS `test_stale_worker_cannot_overwrite_a_newer_claim` |
 | 9 | Unavailable until retry-age limit | `outage` with `duration_s` longer than the max age | PASS `test_outage_longer_than_the_max_age_dead_letters` |
 
 ## Guarantees and limits

@@ -11,14 +11,14 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-from intakeflow import synthetic
-from intakeflow.core.clock import utcnow
-from intakeflow.core.config import get_settings
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.delivery import worker as dworker
-from intakeflow.delivery.models import DeliveryAttempt, DeliveryOperation
-from intakeflow.partner_sim.schemas import ClaimSubmission
-from intakeflow.worker import drain
+from docket import synthetic
+from docket.core.clock import utcnow
+from docket.core.config import get_settings
+from docket.core.db import get_sessionmaker
+from docket.delivery import worker as dworker
+from docket.delivery.models import DeliveryAttempt, DeliveryOperation
+from docket.partner_sim.schemas import ClaimSubmission
+from docket.worker import drain
 
 from ..helpers import ADMIN, GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, login
 from ..partner_sim.conftest import status
@@ -138,7 +138,7 @@ def test_approved_claim_is_delivered_with_exact_contract(
 def test_idempotency_key_is_stable_per_business_operation(client: TestClient) -> None:
     doc_id = approve_claim(client)
     op = deliver(doc_id)
-    from intakeflow.delivery.service import OP_SUBMIT_CLAIM, idempotency_key
+    from docket.delivery.service import OP_SUBMIT_CLAIM, idempotency_key
 
     assert op.idempotency_key == idempotency_key(
         op.tenant_id, op.partner_id, OP_SUBMIT_CLAIM, op.document_id, str(op.result_id)
@@ -158,7 +158,7 @@ def test_rate_limited_honours_retry_after_within_the_cap(
     assert op.state == "retry_scheduled" and op.last_status_code == 429
     (a,) = attempts(op.id)
     assert a.outcome == "rate_limited" and a.retry_after_s == 30
-    # Retry-After 30 s is capped at INTAKEFLOW_DELIVERY_RETRY_AFTER_CAP_S (0.05 s in tests)
+    # Retry-After 30 s is capped at DOCKET_DELIVERY_RETRY_AFTER_CAP_S (0.05 s in tests)
     assert op.next_attempt_at - a.finished_at <= timedelta(seconds=0.1)  # type: ignore[operator]
     op = deliver(doc_id)
     assert op.state == "delivered"
@@ -221,7 +221,7 @@ def test_connection_reset_is_retried(
 
 def test_unreachable_partner_is_transient_and_not_sent(client: TestClient) -> None:
     with get_sessionmaker().begin() as s:
-        from intakeflow.integrations.models import Partner
+        from docket.integrations.models import Partner
 
         s.execute(
             update(Partner)
@@ -312,7 +312,7 @@ def test_stale_worker_cannot_overwrite_a_newer_claim(client: TestClient) -> None
     settings = get_settings()
     sessions = get_sessionmaker()
     with sessions.begin() as s:
-        from intakeflow.delivery.service import publish_pending
+        from docket.delivery.service import publish_pending
 
         publish_pending(s, settings)
     with sessions.begin() as s:
@@ -345,9 +345,9 @@ def test_stale_worker_cannot_overwrite_a_newer_claim(client: TestClient) -> None
 def test_outage_longer_than_the_max_age_dead_letters(
     client: TestClient, scenario: Scenario, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("INTAKEFLOW_DELIVERY_MAX_AGE_S", "1")
-    monkeypatch.setenv("INTAKEFLOW_DELIVERY_MAX_ATTEMPTS", "50")
-    monkeypatch.setenv("INTAKEFLOW_DELIVERY_RETRY_AFTER_CAP_S", "0.3")
+    monkeypatch.setenv("DOCKET_DELIVERY_MAX_AGE_S", "1")
+    monkeypatch.setenv("DOCKET_DELIVERY_MAX_ATTEMPTS", "50")
+    monkeypatch.setenv("DOCKET_DELIVERY_RETRY_AFTER_CAP_S", "0.3")
     get_settings.cache_clear()
     scenario(mode="outage", retry_after_s=1)
     doc_id = approve_claim(client)
@@ -382,7 +382,7 @@ def test_document_that_lost_its_approval_is_never_sent(
 
 @contextmanager
 def _granted(email: str, tenant: str, role: str) -> Iterator[None]:
-    from intakeflow.identity.models import Role, Tenant, User, UserRole
+    from docket.identity.models import Role, Tenant, User, UserRole
 
     with get_sessionmaker().begin() as s:
         t = s.scalar(select(Tenant).where(Tenant.slug == tenant))

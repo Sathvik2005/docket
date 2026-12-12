@@ -1,6 +1,6 @@
 # 05a — Classification Reference Diagrams
 
-Adapted from the owner's reference diagrams to IntakeFlow: provider-neutral (no named classifier), insurance-claim packages, synthetic data. Companion to [05-classification-strategy.md](05-classification-strategy.md).
+Adapted from the owner's reference diagrams to Docket: provider-neutral (no named classifier), insurance-claim packages, synthetic data. Companion to [05-classification-strategy.md](05-classification-strategy.md).
 
 ## Layer map
 

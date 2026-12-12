@@ -3,16 +3,16 @@ from pathlib import Path
 import pytest
 import yaml
 
-from intakeflow.classification import (
+from docket.classification import (
     ProfileError,
     ProfileSet,
     classify_package,
     config_hash,
     load_default_profiles,
 )
-from intakeflow.classification.models import Maturity
-from intakeflow.classification.policy import Policy
-from intakeflow.classification.profiles import DEFAULT_PROFILE_DIR, KnowledgeProfile
+from docket.classification.models import Maturity
+from docket.classification.policy import Policy
+from docket.classification.profiles import DEFAULT_PROFILE_DIR, KnowledgeProfile
 
 from .texts import UNKNOWN_PAGE, pages_from
 

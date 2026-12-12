@@ -27,16 +27,16 @@ def send(c: TestClient | httpx.Client, key: str, base: str = PREFIX, **kw: Any) 
 
 
 def _disable(monkeypatch: pytest.MonkeyPatch) -> None:
-    from intakeflow.partner_sim.settings import get_sim_settings
+    from docket.partner_sim.settings import get_sim_settings
 
-    monkeypatch.setenv("INTAKEFLOW_PARTNER_SIM_FAULT_INJECTION_ENABLED", "false")
+    monkeypatch.setenv("DOCKET_PARTNER_SIM_FAULT_INJECTION_ENABLED", "false")
     get_sim_settings.cache_clear()
 
 
 def _environment(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
-    from intakeflow.core.config import get_settings
+    from docket.core.config import get_settings
 
-    monkeypatch.setenv("INTAKEFLOW_ENVIRONMENT", name)
+    monkeypatch.setenv("DOCKET_ENVIRONMENT", name)
     get_settings.cache_clear()
 
 
@@ -83,7 +83,7 @@ def test_scenario_requires_partner_credentials(sim: TestClient) -> None:
         {"mode": "server_error", "fail_count": 0},
         {"mode": "rate_limited", "retry_after_s": -1},
         {"mode": "outage", "duration_s": 0},
-        {"mode": "slow", "delay_ms": 10_000},  # above INTAKEFLOW_PARTNER_SIM_MAX_DELAY_MS=5000
+        {"mode": "slow", "delay_ms": 10_000},  # above DOCKET_PARTNER_SIM_MAX_DELAY_MS=5000
         {"mode": "outage", "surprise": True},
     ],
 )

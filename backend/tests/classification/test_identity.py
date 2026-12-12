@@ -2,17 +2,17 @@ from pathlib import Path
 
 import yaml
 
-from intakeflow.classification import ProfileSet
-from intakeflow.classification.evidence import extract_page_evidence
-from intakeflow.classification.identity import decide_local_identity
-from intakeflow.classification.models import (
+from docket.classification import ProfileSet
+from docket.classification.evidence import extract_page_evidence
+from docket.classification.identity import decide_local_identity
+from docket.classification.models import (
     NO_PROFILE_STATEMENT,
     UNKNOWN_TYPE,
     EvidenceTier,
     GradeLevel,
     PageInput,
 )
-from intakeflow.classification.policy import DEFAULT_POLICY
+from docket.classification.policy import DEFAULT_POLICY
 
 from .texts import estimate, invoice, j, look_alike
 
@@ -126,9 +126,9 @@ def test_closest_is_a_hint_only_and_type_stays_unknown(profiles: ProfileSet) -> 
 
 
 def test_known_but_disabled_type_is_visible_and_held(tmp_path: Path) -> None:
-    from intakeflow.classification import classify_package
-    from intakeflow.classification.models import Routing
-    from intakeflow.classification.profiles import DEFAULT_PROFILE_DIR
+    from docket.classification import classify_package
+    from docket.classification.models import Routing
+    from docket.classification.profiles import DEFAULT_PROFILE_DIR
 
     for f in DEFAULT_PROFILE_DIR.glob("*.yaml"):
         text = f.read_text()

@@ -3,9 +3,9 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-intakeflow}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-intakeflow}
-      POSTGRES_DB: ${POSTGRES_DB:-intakeflow}
+      POSTGRES_USER: ${POSTGRES_USER:-docket}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docket}
+      POSTGRES_DB: ${POSTGRES_DB:-docket}
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
@@ -25,11 +25,11 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      INTAKEFLOW_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intakeflow}:${POSTGRES_PASSWORD:-intakeflow}@postgres:5432/${POSTGRES_DB:-intakeflow}
-      INTAKEFLOW_REDIS_URL: redis://redis:6379/0
-      INTAKEFLOW_STORAGE_DIR: /app/var/storage
+      DOCKET_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docket}:${POSTGRES_PASSWORD:-docket}@postgres:5432/${POSTGRES_DB:-docket}
+      DOCKET_REDIS_URL: redis://redis:6379/0
+      DOCKET_STORAGE_DIR: /app/var/storage
       # The seeded demo delivery destination: the simulated claims system inside the api container.
-      INTAKEFLOW_DEMO_CLAIMS_API_URL: http://api:8000/sim/partner
+      DOCKET_DEMO_CLAIMS_API_URL: http://api:8000/sim/partner
     ports: ["8000:8000"]
     volumes: [storage:/app/var/storage]
     depends_on:
@@ -41,12 +41,12 @@ services:
 
   worker:
     build: ./backend
-    command: ["python", "-m", "intakeflow.worker", "--queues", "processing,inbound,delivery,reconciliation"]
+    command: ["python", "-m", "docket.worker", "--queues", "processing,inbound,delivery,reconciliation"]
     env_file: .env
     environment:
-      INTAKEFLOW_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intakeflow}:${POSTGRES_PASSWORD:-intakeflow}@postgres:5432/${POSTGRES_DB:-intakeflow}
-      INTAKEFLOW_REDIS_URL: redis://redis:6379/0
-      INTAKEFLOW_STORAGE_DIR: /app/var/storage
+      DOCKET_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docket}:${POSTGRES_PASSWORD:-docket}@postgres:5432/${POSTGRES_DB:-docket}
+      DOCKET_REDIS_URL: redis://redis:6379/0
+      DOCKET_STORAGE_DIR: /app/var/storage
     volumes: [storage:/app/var/storage]
     depends_on:
       api: {condition: service_healthy}

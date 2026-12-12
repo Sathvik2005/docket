@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 
-from intakeflow.audit.models import AuditEvent
-from intakeflow.core.db import get_sessionmaker
-from intakeflow.documents.models import LifecycleEvent
-from intakeflow.integrations.models import InboundEvent, Partner
-from intakeflow.jobs.models import ProcessingJob
+from docket.audit.models import AuditEvent
+from docket.core.db import get_sessionmaker
+from docket.documents.models import LifecycleEvent
+from docket.integrations.models import InboundEvent, Partner
+from docket.jobs.models import ProcessingJob
 
 from .conftest import SECRET_ENV, URL, drain_inbound, event, raw, send
 
@@ -93,7 +93,7 @@ def test_invalid_signature_is_rejected_and_recorded(client: TestClient, seeded: 
 
 
 def test_tampered_body_fails_signature(client: TestClient, seeded: None) -> None:
-    from intakeflow.integrations import signing
+    from docket.integrations import signing
 
     body = event()
     data = raw(body)
@@ -105,9 +105,9 @@ def test_tampered_body_fails_signature(client: TestClient, seeded: None) -> None
 
 def test_missing_signature_headers(client: TestClient, seeded: None) -> None:
     body = event()
-    r = client.post(URL, content=raw(body), headers={"X-IntakeFlow-Event-Id": body["event_id"]})
+    r = client.post(URL, content=raw(body), headers={"X-Docket-Event-Id": body["event_id"]})
     assert r.status_code == 401 and r.json()["code"] == "missing_signature"
-    r = send(client, body, headers={"X-IntakeFlow-Timestamp": "yesterday"})
+    r = send(client, body, headers={"X-Docket-Timestamp": "yesterday"})
     assert r.status_code == 401 and r.json()["code"] == "missing_signature"
 
 
@@ -134,13 +134,13 @@ def test_replayed_old_request_with_original_signature_is_rejected(
 
 
 def test_rotation_accepts_any_valid_v1_entry(client: TestClient, seeded: None) -> None:
-    from intakeflow.integrations import signing
+    from docket.integrations import signing
 
     body = event()
     data, ts = raw(body), int(time.time())
     good = signing.sign("whsec-test-" + "w" * 32, ts, data)
     old = signing.sign("old-secret-" + "o" * 32, ts, data)
-    r = send(client, body, headers={"X-IntakeFlow-Signature": f"{old}, {good}"})
+    r = send(client, body, headers={"X-Docket-Signature": f"{old}, {good}"})
     assert r.status_code == 202
 
 
@@ -185,21 +185,19 @@ def test_missing_or_weak_secret_is_a_503_not_an_accept(
 def test_payload_claims_of_trust_are_ignored(client: TestClient, seeded: None) -> None:
     """`verified`, `tenant_id` and `source` in a payload neither authenticate nor scope it."""
     with get_sessionmaker()() as s:
-        from intakeflow.identity.models import Tenant
+        from docket.identity.models import Tenant
 
         globex = s.scalar(select(Tenant.id).where(Tenant.slug == "globex-claims"))
         acme = s.scalar(select(Tenant.id).where(Tenant.slug == "acme-insurance"))
     body = event(verified=True, tenant_id=str(globex), source="upload")
-    unsigned = client.post(
-        URL, content=raw(body), headers={"X-IntakeFlow-Event-Id": body["event_id"]}
-    )
+    unsigned = client.post(URL, content=raw(body), headers={"X-Docket-Event-Id": body["event_id"]})
     assert unsigned.status_code == 401
 
     assert send(client, body).status_code == 202
     drain_inbound()
     [ev] = [e for e in rows(body["event_id"]) if e.state != "rejected"]
     assert ev.tenant_id == acme and ev.state == "processed"
-    from intakeflow.documents.models import Document, DocumentVersion
+    from docket.documents.models import Document, DocumentVersion
 
     with get_sessionmaker()() as s:
         doc = s.get(Document, ev.document_id)
@@ -269,9 +267,9 @@ def test_event_id_header_must_match_signed_body(client: TestClient, seeded: None
 def test_oversized_payload(
     client: TestClient, seeded: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.integrations.settings import get_webhook_settings
+    from docket.integrations.settings import get_webhook_settings
 
-    monkeypatch.setenv("INTAKEFLOW_WEBHOOK_MAX_BODY_BYTES", "2048")
+    monkeypatch.setenv("DOCKET_WEBHOOK_MAX_BODY_BYTES", "2048")
     get_webhook_settings.cache_clear()
     body = event(content=b"%PDF-" + b"0" * 4000)
     r = send(client, body)
@@ -284,9 +282,9 @@ def test_oversized_payload(
 def test_oversized_attached_document(
     client: TestClient, seeded: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.core import config
+    from docket.core import config
 
-    monkeypatch.setenv("INTAKEFLOW_MAX_UPLOAD_BYTES", "2048")
+    monkeypatch.setenv("DOCKET_MAX_UPLOAD_BYTES", "2048")
     config.get_settings.cache_clear()
     r = send(client, event(content=b"%PDF-" + b"0" * 3000))
     assert r.status_code == 413 and r.json()["code"] == "payload_too_large"
@@ -343,10 +341,10 @@ def test_rejected_delivery_does_not_block_a_valid_retry(client: TestClient, seed
 
 
 def test_concurrent_identical_deliveries_accept_exactly_once(seeded: None, wh_env: None) -> None:
-    from intakeflow.core.clock import utcnow
-    from intakeflow.core.config import get_settings
-    from intakeflow.integrations import service, signing
-    from intakeflow.integrations.settings import get_webhook_settings
+    from docket.core.clock import utcnow
+    from docket.core.config import get_settings
+    from docket.integrations import service, signing
+    from docket.integrations.settings import get_webhook_settings
 
     body = event()
     data, ts = raw(body), str(int(time.time()))
@@ -378,7 +376,7 @@ def test_concurrent_identical_deliveries_accept_exactly_once(seeded: None, wh_en
 def test_database_failure_before_ack_returns_503_and_stores_nothing(
     client: TestClient, seeded: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from intakeflow.integrations import service
+    from docket.integrations import service
 
     real = service.queue.enqueue
 
@@ -424,7 +422,7 @@ def test_worker_unavailable_after_durable_acceptance(
     stays queued, and is processed once a worker comes back."""
     from redis import Redis
 
-    from intakeflow.jobs import queue
+    from docket.jobs import queue
 
     monkeypatch.setattr(
         queue,

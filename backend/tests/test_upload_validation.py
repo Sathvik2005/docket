@@ -1,7 +1,7 @@
 import pytest
 
-from intakeflow.core.errors import AppError
-from intakeflow.documents.validation import sanitize_filename, validate_upload
+from docket.core.errors import AppError
+from docket.documents.validation import sanitize_filename, validate_upload
 
 from . import fixtures
 

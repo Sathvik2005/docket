@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from intakeflow import synthetic
-from intakeflow import synthetic_mortgage as sm
-from intakeflow.worker import drain
+from docket import synthetic
+from docket import synthetic_mortgage as sm
+from docket.worker import drain
 
 from .helpers import INTAKE, REVIEWER, login
 

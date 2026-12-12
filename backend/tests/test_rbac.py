@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow.core.db import get_engine
-from intakeflow.identity.deps import Principal, require
-from intakeflow.identity.permissions import BUILTIN_ROLES
-from intakeflow.identity.permissions import Permission as P
+from docket.core.db import get_engine
+from docket.identity.deps import Principal, require
+from docket.identity.permissions import BUILTIN_ROLES
+from docket.identity.permissions import Permission as P
 
 from .helpers import ADMIN, GLOBEX, INTAKE, INTEGRATIONS, REVIEWER, SENIOR, login
 

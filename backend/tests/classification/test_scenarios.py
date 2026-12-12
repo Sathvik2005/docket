@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from intakeflow.classification import ProfileSet
-from intakeflow.classification.scenarios import discover, load_scenario, run_scenario
+from docket.classification import ProfileSet
+from docket.classification.scenarios import discover, load_scenario, run_scenario
 
 DATASET = Path(__file__).resolve().parents[1] / "scenarios"
 SCENARIO_DIRS = discover(DATASET)

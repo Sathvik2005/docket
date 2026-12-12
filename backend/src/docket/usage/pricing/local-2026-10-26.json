@@ -1,0 +1,11 @@
+{
+  "version": "local-2026-10-26",
+  "currency": "USD",
+  "note": "Every provider in the default build runs locally and has no charge. To price a hosted provider, copy this file, add it with billing \"metered\" and its published unit prices, give the file a new version, and point DOCKET_PRICING_FILE at it.",
+  "providers": {
+    "pdf_text_layer": {"billing": "local"},
+    "fixture_image_ocr": {"billing": "local"},
+    "six_decision_engine": {"billing": "local"},
+    "label_extractor": {"billing": "local"}
+  }
+}

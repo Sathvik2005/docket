@@ -1,6 +1,6 @@
 """Small synthetic page texts for unit tests (all values fictional)."""
 
-from intakeflow.classification.models import PageInput
+from docket.classification.models import PageInput
 
 
 def j(*lines: str) -> str:

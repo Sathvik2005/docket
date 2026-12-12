@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from intakeflow.core.db import get_engine
-from intakeflow.schemas.defaults import DEFAULT_SCHEMAS
+from docket.core.db import get_engine
+from docket.schemas.defaults import DEFAULT_SCHEMAS
 
 from .helpers import ADMIN, GLOBEX, INTAKE, REVIEWER, login
 

@@ -5,7 +5,7 @@ Procedures only; none of the backup steps have been exercised in this repository
 ## Local run without Postgres (SQLite dev mode)
 `powershell -ExecutionPolicy Bypass -File scripts\dev-sqlite.ps1 [-Reset]`, then open
 http://localhost:5173. Run a **single** worker in this mode. Not for production.
-Optional real OCR: set `INTAKEFLOW_OCR_ENGINE=tesseract` (or `auto`); Tesseract must be installed.
+Optional real OCR: set `DOCKET_OCR_ENGINE=tesseract` (or `auto`); Tesseract must be installed.
 
 ## Integrity check of the event history
 `GET /api/v1/mortgage/integrity/events` (needs `audit:read`). `ok: false` with `first_break_seq`
@@ -24,9 +24,9 @@ and never appears in the retention report. Release with `POST /mortgage/legal-ho
 
 ## Backup and restore (Postgres, to be drilled before production)
 - Back up the database with `pg_dump -Fc` on a schedule, plus the storage directory
-  (`INTAKEFLOW_STORAGE_DIR`) at the same point in time; neither alone is a valid backup.
+  (`DOCKET_STORAGE_DIR`) at the same point in time; neither alone is a valid backup.
 - Restore into an empty database, run `alembic upgrade head`, restore storage, start the API, then
-  run the integrity check above and `uv run python -m intakeflow.evaluation run`.
+  run the integrity check above and `uv run python -m docket.evaluation run`.
 - Record the restore time and any divergence; this drill has not been performed.
 
 ## Dataset export

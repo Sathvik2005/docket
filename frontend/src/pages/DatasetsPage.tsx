@@ -65,7 +65,7 @@ function DatasetCard({ dataset, onChanged }: { dataset: Dataset; onChanged: () =
   const notify = useToast();
   const taxonomy = useResource(() => getTaxonomy(), []);
   const [types, setTypes] = useState<string[]>([]);
-  const [seed, setSeed] = useState("intakeflow");
+  const [seed, setSeed] = useState("docket");
   const build = useMutation(buildDatasetVersion);
   const exp = useMutation(exportDatasetVersion);
   const docTypes = taxonomy.state.kind === "loaded" ? taxonomy.state.data.document_types : [];

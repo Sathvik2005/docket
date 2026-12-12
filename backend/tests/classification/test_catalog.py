@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from intakeflow.classification.scenarios import discover, load_scenario
+from docket.classification.scenarios import discover, load_scenario
 
 BACKEND = Path(__file__).resolve().parents[2]
 REQUIRED = {
