@@ -1,12 +1,27 @@
 # Docket
 
-Intelligent document intake and integration reliability platform, built around a simulated insurance-claims onboarding workflow:
+**A document-processing pipeline built to survive its own failures.** Docket takes messy insurance and mortgage documents in, extracts and validates the data, routes it through human review, and delivers the approved result to a partner system, with retries, idempotency and an audit trail at every step.
 
 **Receive → Process → Validate → Review → Approve → Deliver → Observe → Recover**
 
-All data in this repository is synthetic. No paid APIs are used; AI-shaped steps sit behind provider interfaces with deterministic local implementations.
+All data is synthetic and no paid APIs are used. The AI steps (OCR, classification, extraction) sit behind provider interfaces with deterministic local implementations, so the engineering around them is the point.
 
-> Status: **All 16 milestones are built and audited.** Upload and lifecycle, classification and extraction, versioned schemas, the review workbench, signed inbound webhooks, outbox delivery with retries, dead letters and replay, the failure laboratory, reconciliation, observability and cost tracking, the adversarial suite, the operations console, documentation and the final evaluation. The final audit in [docs/traceability.md](docs/traceability.md) marks each criterion PASS, FAIL or NOT VERIFIED with evidence. The [evaluation report](docs/evaluation/report.md) and [case study](docs/case-study.md) summarise the results, and [docs/known-limitations.md](docs/known-limitations.md) lists what is not built.
+## Why it is interesting
+
+- **Reliable delivery.** Approving a claim writes a transactional outbox row in the same commit. A worker relays it with one idempotency key reused on every retry, and classifies partner failures (429 with Retry-After, 5xx backoff with jitter, unknown outcomes, dead letters).
+- **Safe concurrency.** Durable jobs in Postgres are claimed with `FOR UPDATE SKIP LOCKED`, a lease and a fencing token, so a stalled worker cannot overwrite a newer one.
+- **Explainable extraction.** Every extracted value carries page, box, source and method. Four deterministic validation layers run independently of model confidence.
+- **Trustworthy by design.** Permission-code RBAC with segregation of duties, append-only audit rows enforced by database triggers, cross-tenant isolation, and log masking.
+- **Failure lab.** A simulated partner API injects faults on demand so every recovery path can be exercised and tested.
+- **Mortgage extension.** Hash-chained case events, bitemporal facts, rules as reviewed data (never code) and immutable training snapshots built only from reviewed fields.
+
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Postgres, Redis (optional), React 19, TypeScript, Vite, Docker Compose.
+
+![Operations overview](docs/screenshots/01-overview-desktop.png)
+
+## Status
+
+All 16 milestones are built and audited. The [traceability matrix](docs/traceability.md) marks each criterion PASS, FAIL or NOT VERIFIED with evidence. See the [evaluation report](docs/evaluation/report.md), the [case study](docs/case-study.md) and [known limitations](docs/known-limitations.md) (no real OCR provider by default, local auth only, no scheduler).
 
 **Documentation:** start at [docs/README.md](docs/README.md). The [demo walkthrough](docs/guides/demo-walkthrough.md) runs the whole flow with curl (`scripts/demo-walkthrough.sh`). The [API usage guide](docs/guides/api-usage.md), [auth and roles](docs/guides/auth-and-roles.md), the [failure laboratory](docs/guides/failure-lab.md) and [troubleshooting](docs/guides/troubleshooting.md) cover the rest. Diagrams of the architecture, lifecycles and data model are in [design 02](docs/design/02-architecture-and-lifecycles.md) and [design 03](docs/design/03-data-model.md).
 
