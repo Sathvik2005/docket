@@ -16,7 +16,7 @@ jobs:
     env:
       DOCKET_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Postgres runs here, not as a service, so max_connections can be raised for the suite.
       - run: |
           docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16-alpine -c max_connections=500
@@ -34,7 +34,7 @@ jobs:
     defaults:
       run: {working-directory: frontend}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: {node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json}
       - run: npm ci
@@ -47,7 +47,7 @@ jobs:
   compose:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           cp .env.example .env
           for v in DOCKET_AUTH_SECRET DOCKET_PARTNER_SIM_API_TOKEN DOCKET_PARTNER_NORTHWIND_WEBHOOK_SECRET; do
@@ -63,7 +63,7 @@ jobs:
   prod-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           cp .env.prod.example .env.prod
           POSTGRES_PASSWORD=x DOCKET_DOMAIN=example.com \
