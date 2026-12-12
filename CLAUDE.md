@@ -28,6 +28,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy                                            # strict, pydantic plugin
 uv run python -m docket.docsgen                    # regenerate docs/reference + openapi; --check to verify
 uv run python -m docket.evaluation run             # offline eval on labelled synthetic fixtures
+uv run python -m docket.evaluation ocr             # end-to-end eval with real Tesseract (needs it installed)
 ```
 Override the test DB with `DOCKET_TEST_DATABASE_URL=postgresql+psycopg://user:pass@host:5432/postgres`.
 
@@ -41,7 +42,8 @@ CI (`.github/workflows/ci.yml`) runs the same backend/frontend checks plus a cle
 - **Transactional outbox.** Approving a claim writes an outbox row in the same transaction; the worker relays it to a delivery operation and sends the approved record to the partner. One idempotency key per operation (sha256 of tenant, partner, kind, document, result) is reused on every retry/replay. Partner responses are classified: 429 (honour Retry-After), 408/5xx/connect (backoff + jitter), read-timeout/unparseable 2xx (*unknown*, retry same key), other 4xx (dead-letter). Before each send the worker re-checks the document is still approved.
 - **Processing pipeline** (`processing/`): `load → read_text → classify → extract → decide` per document version. Classification (`classification/`) is a six-decision engine that splits packages into instances. Extraction is label-based, per active versioned schema, with page/box/source/method per value. Validation (`validation/`) has four deterministic layers independent of confidence. Results are append-only; reprocessing creates a new attempt and a failed one leaves the previous results current.
 - **Schemas** are versioned; active/retired versions are immutable (API + DB trigger). Audit rows are append-only (DB trigger).
-- **Auth/RBAC** (`identity/`): authorization checks permission codes (`identity/permissions.py`), never role names; segregation of duties is intentional (admins can't decide reviews or replay deliveries). Cross-tenant records answer 404. Authz denials are audited. Dev tokens (`/auth/dev-token`) exist only when `AUTH_MODE=local` and environment is `local`/`test`.
+- **Auth/RBAC** (`identity/`): authorization checks permission codes (`identity/permissions.py`), never role names; segregation of duties is intentional (admins can't decide reviews or replay deliveries). Cross-tenant records answer 404. Authz denials are audited. Dev tokens (`/auth/dev-token`) exist only when `AUTH_MODE=local` and environment is `local`/`test`; `AUTH_MODE=oidc` verifies IdP bearer JWTs (`identity/oidc.py`) and maps them to provisioned users by email.
+- **Scheduler** (`scheduler.py`): the worker loop runs reconciliation, orphan sweep and payload purge every `DOCKET_SCHEDULER_INTERVAL_S`. Inbound webhooks are rate limited per partner (`core/ratelimit.py`, in-process).
 - **Other modules**: `integrations/` (signed inbound webhooks, dedup, partners), `partner_sim/` (simulated claims API at `/sim/partner` with fault scenarios), `operations/` (metrics, reconciliation — findings upserted, nothing re-sent), `usage/` (provider usage/cost, pricing file), `core/` (config, db, errors, idempotency, correlation IDs, JSON logging with masking).
 - Reviews use optimistic concurrency: every change needs the task's current `version`; stale → 409. Approve returns 422 `not_eligible` listing blockers.
 
