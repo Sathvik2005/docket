@@ -14,7 +14,7 @@ All configuration comes from environment variables (or a git-ignored `.env`). `.
 | `DOCKET_DATABASE_CONNECT_TIMEOUT_S` | `3` | ≥1, ≤30 | Connect timeout for Postgres; readiness fails fast when the database is down. |
 | `DOCKET_REDIS_URL` | `redis://localhost:6379/0` |  | Redis is only a wake-up doorbell for workers; work is never lost without it. |
 | `DOCKET_REDIS_TIMEOUT_S` | `1.0` | >0, ≤10 | Socket timeout for Redis calls. |
-| `DOCKET_STORAGE_DIR` | `var\storage` |  | Root directory of the local file storage adapter. |
+| `DOCKET_STORAGE_DIR` | `var/storage` |  | Root directory of the local file storage adapter. |
 | `DOCKET_MAX_UPLOAD_BYTES` | `20971520` | ≥1024 | Largest accepted upload, in bytes. |
 | `DOCKET_MAX_PDF_PAGES` | `200` | ≥1 | Largest accepted PDF page count. |
 | `DOCKET_MAX_IMAGE_PIXELS` | `50000000` | ≥1 | Decompression-bomb guard for images (width x height x frames). |

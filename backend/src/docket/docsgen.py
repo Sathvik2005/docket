@@ -20,7 +20,7 @@ import json
 import sys
 import tokenize
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 
 from fastapi.routing import APIRoute, iter_route_contexts
@@ -270,6 +270,8 @@ def _default(field: Any) -> str:
         return "unset"
     if isinstance(d, list):
         return ",".join(str(x) for x in d)
+    if isinstance(d, PurePath):
+        return d.as_posix()  # same text on every OS
     return str(d)
 
 
