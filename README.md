@@ -19,6 +19,25 @@ All data is synthetic and no paid APIs are used. The AI steps (OCR, classificati
 
 ![Operations overview](docs/screenshots/01-overview-desktop.png)
 
+## Architecture
+
+```mermaid
+flowchart LR
+    P[Partner / uploader] -->|signed webhook or upload| API[FastAPI API]
+    API -->|one transaction| DB[(Postgres: documents, jobs, outbox, audit)]
+    W[Worker] -->|claim: SKIP LOCKED + lease + fencing token| DB
+    W --> PIPE[load → OCR → classify → extract → validate]
+    PIPE --> DB
+    R[Reviewer] -->|approve / correct| API
+    API -->|approval + outbox row, same commit| DB
+    W -->|relay outbox, one idempotency key| OUT[Partner claims API]
+    OUT -.->|429 / 5xx / unknown → retry, else dead letter| W
+    W --> REC[Reconciliation, metrics, alerts]
+    REDIS[(Redis, optional)] -.->|wake workers early| W
+```
+
+The API only commits state; the worker does the work. Durable jobs live in Postgres, so a crash loses nothing, and Redis is only a doorbell.
+
 ## Status
 
 All 16 milestones are built and audited. The [traceability matrix](docs/traceability.md) marks each criterion PASS, FAIL or NOT VERIFIED with evidence. See the [evaluation report](docs/evaluation/report.md), the [case study](docs/case-study.md) and [known limitations](docs/known-limitations.md) (no real OCR provider by default, local auth only, no scheduler).

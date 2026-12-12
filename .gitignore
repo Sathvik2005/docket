@@ -16,3 +16,4 @@ coverage/
 .api.log
 .worker.log
 .web.log
+.env.prod

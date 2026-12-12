@@ -1,0 +1,68 @@
+# Single-host production stack: HTTPS with automatic certificates, nothing but 80/443 exposed.
+#   cp .env.prod.example .env.prod   (fill in every value)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# See docs/guides/deployment.md.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: docket
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docket"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env.prod
+    environment: &app-env
+      DOCKET_ENVIRONMENT: production
+      DOCKET_DATABASE_URL: postgresql+psycopg://docket:${POSTGRES_PASSWORD}@postgres:5432/docket
+      DOCKET_REDIS_URL: redis://redis:6379/0
+      DOCKET_STORAGE_DIR: /app/var/storage
+    volumes: [storage:/app/var/storage]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 10s
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "docket.worker"]
+    env_file: .env.prod
+    environment: *app-env
+    volumes: [storage:/app/var/storage]
+    depends_on:
+      api: {condition: service_healthy}
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      DOCKET_DOMAIN: ${DOCKET_DOMAIN:?set DOCKET_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes: [caddy_data:/data]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:

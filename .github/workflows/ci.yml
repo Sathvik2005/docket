@@ -58,3 +58,13 @@ jobs:
       - run: curl -sf localhost:8000/api/v1/ready
       - if: failure()
         run: docker compose logs api worker
+
+  # The production stack file must stay valid.
+  prod-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.prod.example .env.prod
+          POSTGRES_PASSWORD=x DOCKET_DOMAIN=example.com \
+            docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
