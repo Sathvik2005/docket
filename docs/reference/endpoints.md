@@ -43,6 +43,8 @@ Every route of the API, generated from the app. Permission is checked on the ser
 | `/api/v1/improvement/proposals/{proposal_id}/replay` | POST | `improvement:propose` | 200 | Replay. |
 | `/api/v1/improvement/proposals/{proposal_id}/rollback` | POST | `improvement:approve` | 200 | Rollback. |
 | `/api/v1/integrations` | GET | `integrations:read` | 200 | List partners. |
+| `/api/v1/integrations` | POST | `integrations:manage` | 201 | Register a partner. Secrets are named by reference (an environment variable), never sent. |
+| `/api/v1/integrations/{partner_id}` | PATCH | `integrations:manage` | 200 | Change a partner. Send the current `expected_version`; a stale one answers 409. |
 | `/api/v1/me` | GET | authenticated | 200 | Me. |
 | `/api/v1/mortgage/actions/{action_id}/dismiss` | POST | `workflows:execute` | 200 | Dismiss action. |
 | `/api/v1/mortgage/actions/{action_id}/execute` | POST | `workflows:execute` | 200 | Execute action. |

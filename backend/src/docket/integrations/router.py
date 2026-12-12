@@ -23,12 +23,15 @@ from docket.core import pagination
 from docket.core.clock import utcnow
 from docket.core.config import Settings, get_settings
 from docket.core.db import get_session, get_sessionmaker
+from docket.core.errors import AppError
+from docket.core.ratelimit import RateLimiter
 from docket.documents.models import LifecycleEvent
 from docket.identity.deps import Principal, require
 from docket.identity.permissions import Permission as P
 from docket.identity.tenancy import get_owned
 from docket.integrations import service
 from docket.integrations.models import InboundEvent, Partner
+from docket.integrations.partners import SECRET_REF_PATTERN
 from docket.integrations.settings import WebhookSettings, get_webhook_settings
 from docket.integrations.states import EventState as ES
 from docket.jobs.models import ProcessingJob
@@ -36,6 +39,13 @@ from docket.jobs.models import ProcessingJob
 webhooks_router = APIRouter(tags=["webhooks"])
 events_router = APIRouter(prefix="/events", tags=["events"])
 partners_router = APIRouter(prefix="/integrations", tags=["integrations"])
+
+_limiters: dict[int, RateLimiter] = {}
+
+
+def _limiter(per_min: int) -> RateLimiter:
+    return _limiters.setdefault(per_min, RateLimiter(per_min))
+
 
 DbSession = Annotated[Session, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -84,6 +94,19 @@ async def receive_webhook(
     wh: WebhookSettingsDep,
 ) -> JSONResponse:
     """Accept a signed partner event. 202 means durably recorded and queued, not processed."""
+    wait = _limiter(wh.rate_limit_per_min).check(partner_slug)
+    if wait:
+        return JSONResponse(
+            {
+                "type": "https://docket.local/problems/rate_limited",
+                "title": "Too many webhook requests",
+                "status": 429,
+                "code": "rate_limited",
+            },
+            status_code=429,
+            headers={"Retry-After": str(int(wait) + 1)},
+            media_type="application/problem+json",
+        )
     body, size = await _read_body(request, wh.max_body_bytes)
     h = request.headers
     delivery = service.Delivery(
@@ -329,7 +352,7 @@ def resolve_event(
     return _detail(s, ev, principal)
 
 
-# --- partners (read-only for now) -------------------------------------------------------
+# --- partners -------------------------------------------------------
 
 
 class PartnerOut(BaseModel):
@@ -353,12 +376,90 @@ def list_partners(
     rows = s.scalars(
         select(Partner).where(Partner.tenant_id == principal.tenant_id).order_by(Partner.slug)
     )
-    return [
-        PartnerOut.model_validate(
-            {
-                **{k: getattr(p, k) for k in PartnerOut.model_fields if hasattr(p, k)},
-                "webhook_url": f"/api/v1/webhooks/{p.slug}",
-            }
-        )
-        for p in rows
-    ]
+    return [_partner_out(p) for p in rows]
+
+
+_SLUG = r"^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+
+
+def _check_refs(*refs: str | None) -> None:
+    for ref in refs:
+        if ref is not None and not SECRET_REF_PATTERN.match(ref):
+            raise AppError(
+                422,
+                "invalid_secret_ref",
+                "Secret references must be environment-variable names such as MY_PARTNER_SECRET",
+            )
+
+
+def _partner_out(p: Partner) -> PartnerOut:
+    return PartnerOut.model_validate(
+        {
+            **{k: getattr(p, k) for k in PartnerOut.model_fields if hasattr(p, k)},
+            "webhook_url": f"/api/v1/webhooks/{p.slug}",
+        }
+    )
+
+
+class PartnerCreate(BaseModel):
+    slug: str = Field(pattern=_SLUG)
+    name: str = Field(min_length=1, max_length=200)
+    base_url: str | None = Field(default=None, max_length=500)
+    auth_secret_ref: str | None = None
+    inbound_hmac_secret_ref: str | None = None
+    rate_limit_per_sec: int | None = Field(default=None, ge=1, le=10_000)
+    is_enabled: bool = True
+
+
+class PartnerUpdate(BaseModel):
+    expected_version: int
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    base_url: str | None = Field(default=None, max_length=500)
+    auth_secret_ref: str | None = None
+    inbound_hmac_secret_ref: str | None = None
+    rate_limit_per_sec: int | None = Field(default=None, ge=1, le=10_000)
+    is_enabled: bool | None = None
+
+
+@partners_router.post("", response_model=PartnerOut, status_code=201)
+def create_partner(
+    body: PartnerCreate,
+    s: DbSession,
+    principal: Annotated[Principal, Depends(require(P.INTEGRATIONS_MANAGE))],
+) -> PartnerOut:
+    """Register a partner. Secrets are named by reference (an environment variable), never sent."""
+    _check_refs(body.auth_secret_ref, body.inbound_hmac_secret_ref)
+    if s.scalar(select(Partner.id).where(Partner.slug == body.slug)) is not None:
+        raise AppError(409, "partner_slug_taken", "A partner with this slug already exists")
+    p = Partner(tenant_id=principal.tenant_id, **body.model_dump())
+    s.add(p)
+    s.flush()
+    audit.record(s, principal.actor, "partner.created", entity_type="partner", entity_id=p.id)
+    return _partner_out(p)
+
+
+@partners_router.patch("/{partner_id}", response_model=PartnerOut)
+def update_partner(
+    partner_id: uuid.UUID,
+    body: PartnerUpdate,
+    s: DbSession,
+    principal: Annotated[Principal, Depends(require(P.INTEGRATIONS_MANAGE))],
+) -> PartnerOut:
+    """Change a partner. Send the current `expected_version`; a stale one answers 409."""
+    p = get_owned(s, Partner, partner_id, principal)
+    if p.version != body.expected_version:
+        raise AppError(409, "version_conflict", "The partner changed; reload and retry")
+    changes = body.model_dump(exclude_unset=True, exclude={"expected_version"})
+    _check_refs(changes.get("auth_secret_ref"), changes.get("inbound_hmac_secret_ref"))
+    for key, value in changes.items():
+        setattr(p, key, value)
+    s.flush()
+    audit.record(
+        s,
+        principal.actor,
+        "partner.updated",
+        entity_type="partner",
+        entity_id=p.id,
+        details={"fields": sorted(changes)},
+    )
+    return _partner_out(p)

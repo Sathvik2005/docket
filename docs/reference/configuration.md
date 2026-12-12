@@ -59,6 +59,7 @@ All configuration comes from environment variables (or a git-ignored `.env`). `.
 | `DOCKET_WEBHOOK_TIMESTAMP_TOLERANCE_S` | `300` | ≥30, ≤3600 | Signed timestamps further than this from server time (either direction) are refused. |
 | `DOCKET_WEBHOOK_MIN_SECRET_LENGTH` | `32` | ≥16 | Shortest acceptable HMAC secret; a shorter configured secret is a misconfiguration. |
 | `DOCKET_WEBHOOK_PAYLOAD_RETENTION_DAYS` | `30` | ≥0 | Raw payloads of finished events are purged after this many days (0 disables). |
+| `DOCKET_WEBHOOK_RATE_LIMIT_PER_MIN` | `600` | ≥0 | Webhook requests accepted per partner per minute, per API process (0 disables). |
 | `DOCKET_WEBHOOK_MAX_ATTEMPTS` | `5` | ≥1, ≤20 | Processing attempts per inbound event before it is dead-lettered. |
 
 ## Simulated partner (`docket.partner_sim.settings.PartnerSimSettings`)

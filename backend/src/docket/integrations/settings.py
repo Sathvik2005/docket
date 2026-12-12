@@ -19,6 +19,8 @@ class WebhookSettings(BaseSettings):
     min_secret_length: int = Field(default=32, ge=16)
     # Raw payloads of finished events are purged after this many days (0 disables).
     payload_retention_days: int = Field(default=30, ge=0)
+    # Webhook requests accepted per partner per minute, per API process (0 disables).
+    rate_limit_per_min: int = Field(default=600, ge=0)
     # Processing attempts per inbound event before it is dead-lettered.
     max_attempts: int = Field(default=5, ge=1, le=20)
 

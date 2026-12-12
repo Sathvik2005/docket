@@ -61,6 +61,7 @@ Errors are `application/problem+json`: `{type, title, status, code, detail, corr
 | `invalid_role` | 422 | Unknown participant role | mortgage |
 | `invalid_rule` | 422 | The rule definition is invalid | mortgage |
 | `invalid_schema` | 422 | Schema configuration is invalid; document_type cannot change between versions | schemas |
+| `invalid_secret_ref` | 422 | Secret references must be environment-variable names such as MY_PARTNER_SECRET | integrations |
 | `invalid_signature` | 401 | Signature verification failed | integrations |
 | `invalid_status` | 422 | Status must be verified or disputed | mortgage |
 | `invalid_transition` | 409 | Invalid state transition; Only approved versions can be retired; Only drafts can be submitted; Only submitted versions can be decided | documents, integrations, mortgage |
@@ -83,6 +84,7 @@ Errors are `application/problem+json`: `{type, title, status, code, detail, corr
 | `partner_error` | 502 | The partner returned an error | api |
 | `partner_not_configured` | 503 | No configured delivery partner | api |
 | `partner_sim_not_configured` | 503 | Simulated partner is not configured | partner_sim |
+| `partner_slug_taken` | 409 | A partner with this slug already exists | integrations |
 | `partner_unavailable` | 503 | Claims service temporarily unavailable | partner_sim |
 | `partner_unreachable` | 502 | The partner could not be reached | api |
 | `payload_purged` | 409 | The payload is no longer retained | integrations |
@@ -120,6 +122,6 @@ Errors are `application/problem+json`: `{type, title, status, code, detail, corr
 | `unsupported_event_type` | 422 | Unsupported event type | integrations |
 | `unsupported_media_type` | 415 | Declared content type does not match file; File content is not a supported format; Unsupported file type | documents |
 | `validation_failed` | 422 | Claim record is invalid; Request validation failed; Scenario is invalid; Scenario rejected by the partner; Unknown decision | api, core, partner_sim, reviews |
-| `version_conflict` | 409 | The case was changed by someone else | mortgage |
+| `version_conflict` | 409 | The case was changed by someone else; The partner changed; reload and retry | integrations, mortgage |
 | `version_frozen` | 409 | Only draft guideline versions can be edited; Only draft versions can be edited | mortgage |
 | `wrong_case` | 422 | Superseded event belongs to another case; The event belongs to another case | mortgage |
