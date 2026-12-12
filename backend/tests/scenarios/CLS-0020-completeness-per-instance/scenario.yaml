@@ -1,0 +1,27 @@
+id: CLS-0020
+title: Each police report's completeness is judged on its own
+covers:
+- POL-CMP-002
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+  - p4.txt
+expected:
+  boundaries:
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: police_report
+    completeness: COMPLETE
+  - pages:
+    - 3
+    - 4
+    type: police_report
+    completeness: INCOMPLETE
+    missing_pages:
+    - 2
+  holds: []

@@ -1,0 +1,25 @@
+id: CLS-0013
+title: Separator sheet goes to the unassigned bucket
+covers:
+- GEN-STK-002
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: START_NEW
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: repair_invoice
+  - pages:
+    - 3
+    type: repair_estimate
+  unassigned:
+  - 2
+  anomalies_include:
+  - separator_page
+  holds: []

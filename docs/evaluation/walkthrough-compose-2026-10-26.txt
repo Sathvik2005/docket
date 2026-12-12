@@ -1,0 +1,54 @@
+
+== 1. Upload a synthetic claim form (202 = durably queued, not processed)
+document 72b3e2a7-0756-44cf-a6ca-d982f255c3f8
+
+==    Processing finishes asynchronously; poll the document
+{"processing_state":"processed","review_state":"review_required","delivery_state":"not_ready"}
+
+== 2. Review: the claim needs approval by policy; the reviewer claims and approves it
+integration operator tries to approve → 403
+{"status":"completed","outcome":"approve"}
+
+== 3. Delivery: the outbox relay creates an operation and the worker delivers it
+{"state":"delivered","attempts":1,"receipt_reference":"SIM-FA183C5F497003B6","idempotency_key":"c0975d65468e44c7805889e0a8df7a07c2c8e215deaca482279d0d71459f869c"}
+
+== 4. Trace: every step from upload to the partner's receipt, with correlation IDs
+{"stages":["document","document_version","processing_job","processing_attempt","review_task","approval","outbox_event","delivery_operation","delivery_attempt","downstream_receipt"],"gaps":[]}
+
+== 5. Rate limit: the partner answers 429 once; the delivery is rescheduled and recovers
+{"state":"delivered","attempts":[{"n":1,"status":429,"outcome":"rate_limited"},{"n":2,"status":201,"outcome":"success"}]}
+
+== 6. Validation: a date-of-loss after the date reported blocks approval until corrected
+{"eligible":false,"blockers":["cross_field_contradiction"]}
+{"eligible":true,"blockers":[]}
+{"status":"completed","outcome":"approve"}
+
+== 6b. Low confidence: two different claimant names; the reviewer must confirm the value
+{"blockers":["unconfirmed_field"],"claimant":{"extracted_value":"Sample Claimant","confidence":0.55,"review_reasons":["low_confidence","uncertain:conflicting_values"]}}
+{"eligible":true,"blockers":[]}
+{"status":"completed","outcome":"approve"}
+
+== 6c. Timeout after commit: the partner stored the claim but answered too late; the retry reuses the key
+{"state":"delivered","attempts":["unknown","success"],"receipt":"SIM-D965C27EE3E5EDD7"}
+{"claims_at_partner_for_this_key":1,"duplicate_external_document_ids":[]}
+
+== 7. Duplicate webhook: the same signed event twice is processed once
+delivery 1 → 202
+delivery 2 → 200
+["duplicate","processed"]
+
+== 8. Retry exhaustion: the partner keeps failing, the delivery is dead-lettered
+dead_lettered
+
+==    A reviewer may not replay it (403); the integration operator can
+reviewer replay → 403
+{"state":"ready","replay_count":1}
+{"state":"delivered","replay_count":1,"attempts":["transient","transient","transient","transient","success"],"idempotency_key":"13ffd6357ef342c28840855458132c4c55f24b5f02cbe84f2a9ce5282a93b797"}
+
+== 9. Reconciliation: compare approvals, deliveries and the partner's receipts
+{"status":"completed","stats":{"by_kind":{},"findings":0,"receipts":"checked","new_findings":0,"receipt_lookups":5,"cleared_findings":0,"reconciled_operations":5,"approved_documents_checked":5}}
+
+== 10. Metrics over the last hour
+{"delivered":5,"rates":{"upload_acceptance_rate":1.0,"processing_completion_rate":1.0,"validation_failure_rate":0.0,"human_review_rate":0.8571,"delivery_success_rate":1.0,"retry_recovery_rate":1.0,"dead_letter_rate":0.0},"firing_alerts":["partner_availability"]}
+
+done (samples in /tmp/tmp.nLS76lbU2Z)

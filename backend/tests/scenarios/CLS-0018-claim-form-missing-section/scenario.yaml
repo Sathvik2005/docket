@@ -1,0 +1,15 @@
+id: CLS-0018
+title: Claim form without its declaration section is incomplete
+covers:
+- CF-CMP-001
+input:
+  pages:
+  - p1.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    type: claim_form
+    completeness: INCOMPLETE
+  anomalies_include:
+  - unreached_mandatory_section

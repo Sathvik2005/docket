@@ -1,0 +1,29 @@
+id: CLS-0002
+title: Multi-section claim form stays one instance
+covers:
+- CF-STK-001
+description: Section headings change on every page; do-not-split principle keeps one instance.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: CONTINUE
+    2->3: CONTINUE
+  instances:
+  - pages:
+    - 1
+    - 2
+    - 3
+    type: claim_form
+    completeness: COMPLETE
+    held: false
+    sequence_findings:
+    - in_order
+    grades:
+      identity: HIGH
+  holds: []
+  anomalies_include:
+  - false_split_risk_avoided

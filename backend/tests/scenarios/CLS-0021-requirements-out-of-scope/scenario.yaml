@@ -1,0 +1,19 @@
+id: CLS-0021
+title: A package without a claim form is not marked incomplete
+covers:
+- GEN-REQ-001
+description: Requirement logic (which documents a claim needs) is downstream; classification never sees it.
+input:
+  pages:
+  - p1.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    type: repair_invoice
+    completeness: COMPLETE
+    held: false
+  holds: []
+  anomalies_exclude:
+  - missing_required_document
+  - pagination_gap

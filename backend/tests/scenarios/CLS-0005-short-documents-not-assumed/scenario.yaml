@@ -1,0 +1,28 @@
+id: CLS-0005
+title: Short documents are not assumed incomplete
+covers:
+- INV-CMP-002
+- PHO-CMP-001
+description: A one-page invoice reaches its terminal total; a one-page photo sheet has no completeness evidence.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: repair_invoice
+    completeness: COMPLETE
+  - pages:
+    - 2
+    type: supporting_evidence
+    completeness: INDETERMINATE
+    grades:
+      completeness: INDETERMINATE
+      missing_page: INDETERMINATE
+  anomalies_exclude:
+  - pagination_gap
+  holds: []

@@ -1,0 +1,20 @@
+id: CLS-0003
+title: Estimate that references an invoice stays an estimate
+covers:
+- EST-ID-001
+description: The invoice number appears on a reference line in the body and must not set identity.
+input:
+  pages:
+  - p1.txt
+expected:
+  page_identity:
+    1: repair_estimate
+  instances:
+  - pages:
+    - 1
+    type: repair_estimate
+    grades:
+      identity: HIGH
+    held: false
+  anomalies_include:
+  - referenced_title_not_counted

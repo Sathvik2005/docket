@@ -1,0 +1,31 @@
+# Edge-case catalog: supporting_evidence (synthetic, draft, awaiting human review)
+- id: PHO-CMP-001
+  pillar: validation
+  dimension: completeness
+  category: short_document
+  description: Single photo sheet without pagination or terminal
+  expected:
+    completeness: INDETERMINATE
+  severity: low
+  rule_candidate: INDETERMINATE is a legitimate output
+  review_status: draft
+- id: PHO-STK-001
+  pillar: identification
+  dimension: stacking
+  category: weak_signal
+  description: Only the photo date differs between pages
+  expected:
+    boundary: AMBIGUOUS
+  severity: medium
+  rule_candidate: single corroborating signal is insufficient
+  review_status: draft
+- id: PHO-INS-001
+  pillar: identification
+  dimension: instances_versions
+  category: combination
+  description: Different photographer and different date
+  expected:
+    boundary: START_NEW
+  severity: medium
+  rule_candidate: two corroborating signals start a new instance
+  review_status: draft

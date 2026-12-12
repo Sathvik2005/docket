@@ -1,0 +1,28 @@
+id: CLS-0009
+title: Two exact copies of an invoice are two instances
+covers:
+- INV-INS-002
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+  - p4.txt
+expected:
+  boundaries:
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: repair_invoice
+    completeness: COMPLETE
+  - pages:
+    - 3
+    - 4
+    type: repair_invoice
+    completeness: COMPLETE
+  anomalies_include:
+  - duplicate_instance
+  - false_merge_risk_avoided
+  holds: []

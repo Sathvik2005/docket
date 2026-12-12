@@ -1,0 +1,10 @@
+REPAIR ESTIMATE
+Vendor: Sample Auto Body LLC (synthetic)
+Estimate Number: EST-5540
+Estimate Date: 2026-09-16
+Claim Ref: CLM-2026-004821
+Labor: 6.5 hours body, 3.0 hours refinish
+Parts: rear bumper cover, tail light assembly
+Estimate Total: 1,180.00
+This is an estimate, not an invoice. No payment is due.
+Page 2 of 2

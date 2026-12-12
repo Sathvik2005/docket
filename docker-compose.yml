@@ -1,0 +1,63 @@
+# Local development stack. Credentials here are development-only placeholders from .env.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-intakeflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-intakeflow}
+      POSTGRES_DB: ${POSTGRES_DB:-intakeflow}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      INTAKEFLOW_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intakeflow}:${POSTGRES_PASSWORD:-intakeflow}@postgres:5432/${POSTGRES_DB:-intakeflow}
+      INTAKEFLOW_REDIS_URL: redis://redis:6379/0
+      INTAKEFLOW_STORAGE_DIR: /app/var/storage
+      # The seeded demo delivery destination: the simulated claims system inside the api container.
+      INTAKEFLOW_DEMO_CLAIMS_API_URL: http://api:8000/sim/partner
+    ports: ["8000:8000"]
+    volumes: [storage:/app/var/storage]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 10s
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "intakeflow.worker", "--queues", "processing,inbound,delivery,reconciliation"]
+    env_file: .env
+    environment:
+      INTAKEFLOW_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intakeflow}:${POSTGRES_PASSWORD:-intakeflow}@postgres:5432/${POSTGRES_DB:-intakeflow}
+      INTAKEFLOW_REDIS_URL: redis://redis:6379/0
+      INTAKEFLOW_STORAGE_DIR: /app/var/storage
+    volumes: [storage:/app/var/storage]
+    depends_on:
+      api: {condition: service_healthy}
+
+  web:
+    build: ./frontend
+    environment:
+      VITE_API_PROXY: http://api:8000
+    ports: ["5173:5173"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  storage:

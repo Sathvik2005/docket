@@ -1,0 +1,83 @@
+# Edge-case catalog: generic (synthetic, draft, awaiting human review)
+- id: GEN-ID-001
+  pillar: identification
+  dimension: setup
+  category: unknown_type
+  description: Document type with no configured profile
+  expected:
+    identity: UNKNOWN
+    held: true
+  severity: high
+  rule_candidate: no profile -> UNKNOWN + statement, hold that document only
+  review_status: draft
+- id: GEN-ID-002
+  pillar: identification
+  dimension: setup
+  category: weak_evidence
+  description: Page with only generic insurance words
+  expected:
+    identity: UNKNOWN
+  severity: high
+  rule_candidate: weak/generic terms never establish identity
+  review_status: draft
+- id: GEN-STK-001
+  pillar: identification
+  dimension: stacking
+  category: blank_page
+  description: Blank back page after a document
+  expected:
+    conservation: ok
+  severity: low
+  rule_candidate: blank pages are counted, never dropped
+  review_status: draft
+- id: GEN-STK-002
+  pillar: identification
+  dimension: stacking
+  category: separator
+  description: Separator sheet between documents
+  expected:
+    unassigned: true
+  severity: low
+  rule_candidate: separator goes to unassigned bucket
+  review_status: draft
+- id: GEN-STK-003
+  pillar: identification
+  dimension: stacking
+  category: mixed_package
+  description: Claim package with six document types
+  expected:
+    instances: 6
+  severity: high
+  rule_candidate: full assembly
+  review_status: draft
+- id: GEN-ING-001
+  pillar: identification
+  dimension: setup
+  category: unreadable_page
+  description: Corrupt page inside a report
+  expected:
+    boundary: AMBIGUOUS
+    held: true
+  severity: high
+  rule_candidate: context insufficient -> AMBIGUOUS, visual evidence recommended
+  review_status: draft
+- id: GEN-REQ-001
+  pillar: validation
+  dimension: completeness
+  category: requirements_out_of_scope
+  description: Package without a claim form
+  expected:
+    completeness: COMPLETE
+  severity: high
+  rule_candidate: requirement logic lives downstream
+  review_status: draft
+- id: GEN-EVD-001
+  pillar: identification
+  dimension: data
+  category: fax_header
+  description: Fax header carries its own page count
+  expected:
+    boundary: START_NEW
+  severity: medium
+  rule_candidate: fax/package stamp lines are filtered from pagination
+  review_status: draft

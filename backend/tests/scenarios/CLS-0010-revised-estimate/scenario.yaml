@@ -1,0 +1,21 @@
+id: CLS-0010
+title: Initial and revised estimate are separate instances
+covers:
+- EST-INS-001
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: repair_estimate
+  - pages:
+    - 2
+    type: repair_estimate
+  anomalies_include:
+  - version_variant
+  holds: []

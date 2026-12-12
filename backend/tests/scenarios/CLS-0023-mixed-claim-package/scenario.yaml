@@ -1,0 +1,52 @@
+id: CLS-0023
+title: Full mixed claim package assembles correctly
+covers:
+- GEN-STK-003
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+  - p4.txt
+  - p5.txt
+  - p6.txt
+  - p7.txt
+  - p8.txt
+  - p9.txt
+  - p10.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: claim_form
+    completeness: COMPLETE
+    held: false
+  - pages:
+    - 3
+    type: repair_invoice
+    completeness: COMPLETE
+    held: false
+  - pages:
+    - 4
+    - 5
+    type: repair_estimate
+    completeness: COMPLETE
+    held: false
+  - pages:
+    - 6
+    - 7
+    - 8
+    type: police_report
+    completeness: COMPLETE
+    held: false
+  - pages:
+    - 9
+    type: supporting_evidence
+    held: false
+  - pages:
+    - 10
+    type: identity_placeholder
+    completeness: COMPLETE
+    held: false
+  holds: []

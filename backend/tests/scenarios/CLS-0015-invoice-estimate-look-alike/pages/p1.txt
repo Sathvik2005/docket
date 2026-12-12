@@ -1,0 +1,7 @@
+INVOICE / ESTIMATE
+Vendor: Sample Auto Body LLC (synthetic)
+Invoice Number: INV-10063
+Estimate Number: EST-5531
+Labor: 2.0 hours
+Parts: clip set
+Subtotal: 210.00

@@ -1,0 +1,33 @@
+id: CLS-0014
+title: 'Corrupt page: context insufficient, document held'
+covers:
+- GEN-ING-001
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+  ingest_states:
+    p2.txt: corrupt
+expected:
+  boundaries:
+    1->2: AMBIGUOUS
+    2->3: CONTINUE
+  instances:
+  - pages:
+    - 1
+    - 3
+    type: police_report
+    completeness: INCOMPLETE
+    missing_pages:
+    - 2
+    held: true
+  unassigned:
+  - 2
+  holds:
+  - - 1
+    - 3
+  anomalies_include:
+  - unreadable_page
+  statements_include:
+  - visual evidence recommended

@@ -1,0 +1,17 @@
+id: CLS-0026
+title: Generic insurance words never establish identity
+covers:
+- GEN-ID-002
+input:
+  pages:
+  - p1.txt
+expected:
+  page_identity:
+    1: UNKNOWN
+  instances:
+  - pages:
+    - 1
+    type: UNKNOWN
+    held: true
+  anomalies_include:
+  - unknown_document_type

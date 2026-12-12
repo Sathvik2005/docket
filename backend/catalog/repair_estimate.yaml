@@ -1,0 +1,33 @@
+# Edge-case catalog: repair_estimate (synthetic, draft, awaiting human review)
+- id: EST-ID-001
+  pillar: identification
+  dimension: setup
+  category: look_alike
+  description: Estimate with an invoice number on a reference line
+  expected:
+    identity: repair_estimate
+  severity: high
+  rule_candidate: title-zone Estimate beats body-text Invoice reference
+  review_status: draft
+- id: EST-ID-002
+  pillar: identification
+  dimension: setup
+  category: negative_evidence
+  description: Estimate that shows an amount paid
+  expected:
+    identity: repair_estimate
+    identity_grade: MEDIUM
+  severity: medium
+  rule_candidate: negative evidence lowers the candidate
+  review_status: draft
+- id: EST-INS-001
+  pillar: identification
+  dimension: instances_versions
+  category: version
+  description: Initial and revised estimate with the same number
+  expected:
+    instances: 2
+    anomaly: version_variant
+  severity: high
+  rule_candidate: version markers separate instances; latest_wins is applied downstream
+  review_status: draft

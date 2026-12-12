@@ -1,0 +1,5 @@
+version: classification-scenarios-v1
+created: '2026-10-26'
+description: Synthetic insurance-claim packages for the six-decision classifier. All
+  names, numbers and organisations are fictional.
+sealed: none; every scenario was visible while the rules were written

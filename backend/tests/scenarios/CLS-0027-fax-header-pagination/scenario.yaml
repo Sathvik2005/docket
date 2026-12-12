@@ -1,0 +1,21 @@
+id: CLS-0027
+title: Fax header page counts are not document pagination
+covers:
+- GEN-EVD-001
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: repair_invoice
+    completeness: COMPLETE
+  - pages:
+    - 2
+    type: claim_form
+    completeness: COMPLETE
+  holds: []

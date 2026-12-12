@@ -1,0 +1,26 @@
+id: CLS-0012
+title: Blank back page stays with its document and is counted
+covers:
+- GEN-STK-001
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: CONTINUE
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: claim_form
+    completeness: COMPLETE
+  - pages:
+    - 3
+    type: repair_invoice
+  unassigned: []
+  anomalies_include:
+  - blank_page
+  holds: []

@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    defaults:
+      run: {working-directory: backend}
+    env:
+      INTAKEFLOW_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.11.32"}
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: frontend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # A clean image with only runtime dependencies must start (M16 found it did not).
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          for v in INTAKEFLOW_AUTH_SECRET INTAKEFLOW_PARTNER_SIM_API_TOKEN INTAKEFLOW_PARTNER_NORTHWIND_WEBHOOK_SECRET; do
+            sed -i "s|^#\?\s*$v=.*|$v=$(openssl rand -hex 32)|" .env
+          done
+      - run: docker compose up --build -d --wait api worker
+      - run: docker compose exec -T api python -m intakeflow.seed
+      - run: curl -sf localhost:8000/api/v1/ready
+      - if: failure()
+        run: docker compose logs api worker

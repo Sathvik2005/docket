@@ -1,0 +1,33 @@
+# Knowledge Profile: Closing Disclosure (synthetic).
+type: closing_disclosure
+version: 2026.11.1
+display_name: Closing Disclosure
+family: disclosures
+criticality: critical
+definition: Final itemization of loan terms and closing costs (TRID).
+issuer: lender or settlement agent
+variants: [standard]
+typical_page_count: 3-5
+identity:
+  strong:
+    - {id: title, pattern: '\bclosing\s+disclosure\b', zone: title}
+  supporting:
+    - {id: loan_terms, pattern: '\bLoan\s+Terms\b'}
+    - {id: cash_to_close, pattern: '\bCash\s+to\s+Close\b'}
+    - {id: projected, pattern: '\bProjected\s+Payments\b'}
+fields:
+  loan_number: {pattern: '\bLoan\s+Number\s*:\s*([A-Z0-9-]{4,})'}
+boundary:
+  start_signals:
+    - {id: loan_number_change, field: loan_number, strength: decisive}
+instance:
+  differentiators: [loan_number]
+completeness:
+  terminal:
+    - {id: cash_to_close, pattern: '\bCash\s+to\s+Close\b'}
+  pagination: '\bpage\s+(\d{1,3})\s+of\s+(\d{1,3})\b'
+key_fields:
+  - {name: loan_amount, type: money, required: true}
+  - {name: closing_date, type: date, required: true}
+version_rule: latest_wins
+cross_family_links: [urla_1003]

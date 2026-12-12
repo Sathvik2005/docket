@@ -1,0 +1,33 @@
+# Knowledge Profile: employee pay stub (synthetic).
+type: pay_stub
+version: 2026.11.1
+display_name: Pay Stub
+family: income
+criticality: standard
+definition: Earnings statement issued by an employer for one pay period.
+issuer: employer or payroll provider
+variants: [earnings_statement]
+typical_page_count: 1-2
+identity:
+  strong:
+    - {id: title, pattern: '^\s*(?:pay\s+stub|earnings\s+statement)\b', zone: title}
+  supporting:
+    - {id: gross_pay, pattern: '\bGross\s+Pay\b'}
+    - {id: net_pay, pattern: '\bNet\s+Pay\b'}
+    - {id: ytd, pattern: '\b(?:YTD|Year[- ]to[- ]Date)\b'}
+    - {id: pay_period, pattern: '\bPay\s+Period\b'}
+fields:
+  pay_period_start: {pattern: '\bPay\s+Period\s+Start\s*:\s*(\d{4}-\d{2}-\d{2})', identifier: false}
+boundary:
+  start_signals:
+    - {id: period_change, field: pay_period_start, strength: decisive}
+instance:
+  differentiators: [pay_period_start]
+completeness:
+  terminal:
+    - {id: net_pay, pattern: '\bNet\s+Pay\b'}
+key_fields:
+  - {name: gross_pay_current, type: money, required: true}
+  - {name: pay_period_start, type: date, required: true}
+version_rule: latest_wins
+cross_family_links: [w2_wage_statement, bank_statement]

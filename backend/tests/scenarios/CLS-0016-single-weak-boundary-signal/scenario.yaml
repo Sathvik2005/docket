@@ -1,0 +1,22 @@
+id: CLS-0016
+title: A single weak new-instance signal is AMBIGUOUS
+covers:
+- PHO-STK-001
+description: Only the photo date differs; neither path to START_NEW is met and nothing supports continuation.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: AMBIGUOUS
+  holds:
+  - - 1
+  - - 2
+  instances:
+  - pages:
+    - 1
+    state: AMBIGUOUS
+  - pages:
+    - 2
+    state: AMBIGUOUS

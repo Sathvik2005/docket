@@ -1,0 +1,23 @@
+# Edge-case catalog: claim_form (synthetic, draft, awaiting human review)
+- id: CF-STK-001
+  pillar: identification
+  dimension: stacking
+  category: do_not_split
+  description: Claim form whose section headings change on every page
+  expected:
+    instances: 1
+    boundary: CONTINUE
+  severity: high
+  rule_candidate: section heading change is never a boundary on its own
+  review_status: draft
+- id: CF-CMP-001
+  pillar: validation
+  dimension: completeness
+  category: missing_section
+  description: Claim form with no declaration/signature section
+  expected:
+    completeness: INCOMPLETE
+    identity: claim_form
+  severity: high
+  rule_candidate: mandatory section list in profile
+  review_status: draft

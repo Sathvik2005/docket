@@ -1,0 +1,17 @@
+id: CLS-0028
+title: Negative evidence lowers identity and holds the instance
+covers:
+- EST-ID-002
+input:
+  pages:
+  - p1.txt
+expected:
+  page_identity:
+    1: repair_estimate
+  instances:
+  - pages:
+    - 1
+    type: repair_estimate
+    grades:
+      identity: MEDIUM
+    held: true

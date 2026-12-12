@@ -1,0 +1,6 @@
+STATEMENT OF MEDICAL SERVICES
+Sampleton Clinic (synthetic)
+Patient Account: PA-555-0101
+Service: physiotherapy session
+Charges: 120.00
+Total Charges: 120.00

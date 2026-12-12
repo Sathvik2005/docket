@@ -1,0 +1,15 @@
+id: CLS-0019
+title: Report fragment starting mid-document is a partial excerpt
+covers:
+- POL-CMP-001
+input:
+  pages:
+  - p1.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    type: police_report
+    completeness: PARTIAL_EXCERPT
+  anomalies_include:
+  - partial_excerpt

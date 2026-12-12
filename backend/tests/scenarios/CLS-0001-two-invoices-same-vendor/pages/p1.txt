@@ -1,0 +1,10 @@
+INVOICE
+Vendor: Sample Auto Body LLC (synthetic)
+Invoice Number: INV-10042
+Invoice Date: 2026-09-20
+Claim Ref: CLM-2026-004821
+Bill To: Northwind Mutual Insurance (synthetic)
+Line Items
+Rear bumper replacement 640.00
+Paint and refinish 540.00
+Page 1 of 2

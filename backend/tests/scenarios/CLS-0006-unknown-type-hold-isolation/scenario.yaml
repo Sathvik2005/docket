@@ -1,0 +1,36 @@
+id: CLS-0006
+title: Unknown document type holds only itself
+covers:
+- GEN-ID-001
+description: 'No profile matches the medical statement: UNKNOWN with the no-profile statement; siblings proceed.'
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  page_identity:
+    1: repair_invoice
+    2: UNKNOWN
+    3: police_report
+  boundaries:
+    1->2: START_NEW
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: repair_invoice
+    held: false
+  - pages:
+    - 2
+    type: UNKNOWN
+    held: true
+  - pages:
+    - 3
+    type: police_report
+    held: false
+    completeness: COMPLETE
+  holds:
+  - - 2
+  anomalies_include:
+  - unknown_document_type

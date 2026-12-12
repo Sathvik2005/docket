@@ -1,0 +1,33 @@
+# Knowledge Profile: Uniform Residential Loan Application (synthetic).
+type: urla_1003
+version: 2026.11.1
+display_name: Uniform Residential Loan Application
+family: application
+criticality: critical
+definition: The borrower's loan application (Fannie Mae 1003 / Freddie Mac 65).
+issuer: borrower and loan originator
+variants: [individual, joint]
+typical_page_count: 2-9
+identity:
+  strong:
+    - {id: title, pattern: '\buniform\s+residential\s+loan\s+application\b', zone: title}
+  supporting:
+    - {id: borrower_info, pattern: '\bBorrower\s+Information\b'}
+    - {id: subject_property, pattern: '\bSubject\s+Property\b'}
+    - {id: loan_amount, pattern: '\bLoan\s+Amount\b'}
+fields:
+  loan_number: {pattern: '\bLoan\s+Number\s*:\s*([A-Z0-9-]{4,})'}
+boundary:
+  start_signals:
+    - {id: loan_number_change, field: loan_number, strength: decisive}
+instance:
+  differentiators: [loan_number]
+completeness:
+  terminal:
+    - {id: end_of_form, pattern: '\bend\s+of\s+application\b'}
+  pagination: '\bpage\s+(\d{1,3})\s+of\s+(\d{1,3})\b'
+key_fields:
+  - {name: loan_amount, type: money, required: true}
+  - {name: borrower_name, type: name, required: true}
+version_rule: latest_wins
+cross_family_links: [closing_disclosure]

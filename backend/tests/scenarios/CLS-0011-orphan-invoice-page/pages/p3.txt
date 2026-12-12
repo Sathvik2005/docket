@@ -1,0 +1,12 @@
+INVOICE
+Vendor: Sample Auto Body LLC (synthetic)
+Invoice Number: INV-10060
+Invoice Date: 2026-09-20
+Claim Ref: CLM-2026-004821
+Bill To: Northwind Mutual Insurance (synthetic)
+Line Items
+Hardware kit 40.00
+Subtotal: 1,180.00
+Tax: 94.40
+Total Due: 1,274.40
+Page 2 of 2

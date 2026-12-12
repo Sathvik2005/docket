@@ -1,0 +1,20 @@
+id: CLS-0015
+title: Unresolved invoice/estimate look-alike is held
+covers:
+- INV-ID-002
+input:
+  pages:
+  - p1.txt
+expected:
+  page_identity:
+    1: UNKNOWN
+  instances:
+  - pages:
+    - 1
+    held: true
+  holds:
+  - - 1
+  anomalies_include:
+  - identity_contested
+  statements_include:
+  - Escalation tiers 2 and 3 are disabled

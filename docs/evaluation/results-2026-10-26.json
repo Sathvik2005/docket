@@ -1,0 +1,1439 @@
+{
+  "classification": {
+    "dataset": {
+      "version": "classification-scenarios-v1",
+      "created": "2026-10-26",
+      "description": "Synthetic insurance-claim packages for the six-decision classifier. All names, numbers and organisations are fictional.",
+      "sealed": "none; every scenario was visible while the rules were written",
+      "path": "/home/claude/intakeflow/backend/tests/scenarios"
+    },
+    "engine_version": "classification-engine-1.0.0",
+    "config_hash": "44acdb7a8cf5673836c66cbf69e320bc6c0c2b1a03d696e92a1af094807950e5",
+    "size": {
+      "scenarios": 28,
+      "pages": 69
+    },
+    "metrics": {
+      "1_page_identity_accuracy": {
+        "value": 1.0,
+        "num": 59,
+        "den": 59
+      },
+      "2_boundary_accuracy": {
+        "value": 1.0,
+        "num": 24,
+        "den": 24
+      },
+      "3_instance_assembly_accuracy": {
+        "value": 1.0,
+        "num": 49,
+        "den": 49
+      },
+      "4_false_split_count": 0,
+      "5_false_merge_count": 0,
+      "6_sequence_findings_precision": {
+        "value": 1.0,
+        "num": 5,
+        "den": 5
+      },
+      "7_completeness_accuracy": {
+        "value": 1.0,
+        "num": 26,
+        "den": 26
+      },
+      "8_missing_page_precision": {
+        "value": 1.0,
+        "num": 3,
+        "den": 3
+      },
+      "ambiguous_transition_rate": {
+        "value": 0.0975609756097561,
+        "num": 4,
+        "den": 41
+      },
+      "hold_rate": {
+        "value": 0.22448979591836735,
+        "num": 11,
+        "den": 49
+      },
+      "silent_wrong_rate_instances": {
+        "value": 0.0,
+        "num": 0,
+        "den": 49
+      },
+      "silent_wrong_rate_pages": {
+        "value": 0.0,
+        "num": 0,
+        "den": 59
+      },
+      "scenarios_passed": {
+        "value": 1.0,
+        "num": 28,
+        "den": 28
+      }
+    },
+    "per_class": {
+      "UNKNOWN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 3.0
+      },
+      "claim_form": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 9.0
+      },
+      "identity_placeholder": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 1.0
+      },
+      "police_report": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 14.0
+      },
+      "repair_estimate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 7.0
+      },
+      "repair_invoice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 20.0
+      },
+      "supporting_evidence": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 5.0
+      }
+    },
+    "confusion": {
+      "repair_invoice": {
+        "repair_invoice": 20
+      },
+      "claim_form": {
+        "claim_form": 9
+      },
+      "repair_estimate": {
+        "repair_estimate": 7
+      },
+      "supporting_evidence": {
+        "supporting_evidence": 5
+      },
+      "UNKNOWN": {
+        "UNKNOWN": 3
+      },
+      "police_report": {
+        "police_report": 14
+      },
+      "identity_placeholder": {
+        "identity_placeholder": 1
+      }
+    },
+    "per_scenario": [
+      {
+        "id": "CLS-0001",
+        "title": "Two invoices from the same vendor must not merge",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0002",
+        "title": "Multi-section claim form stays one instance",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0003",
+        "title": "Estimate that references an invoice stays an estimate",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0004",
+        "title": "Invoice with a pagination gap is incomplete and still an invoice",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0005",
+        "title": "Short documents are not assumed incomplete",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0006",
+        "title": "Unknown document type holds only itself",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0007",
+        "title": "Out-of-order police report pages form one instance",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0008",
+        "title": "Exact duplicate of the previous page is AMBIGUOUS",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0009",
+        "title": "Two exact copies of an invoice are two instances",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0010",
+        "title": "Initial and revised estimate are separate instances",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0011",
+        "title": "Invoice page separated by a photo sheet is reattached",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0012",
+        "title": "Blank back page stays with its document and is counted",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0013",
+        "title": "Separator sheet goes to the unassigned bucket",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0014",
+        "title": "Corrupt page: context insufficient, document held",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0015",
+        "title": "Unresolved invoice/estimate look-alike is held",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0016",
+        "title": "A single weak new-instance signal is AMBIGUOUS",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0017",
+        "title": "Two corroborating signals start a new photo sheet",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0018",
+        "title": "Claim form without its declaration section is incomplete",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0019",
+        "title": "Report fragment starting mid-document is a partial excerpt",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0020",
+        "title": "Each police report's completeness is judged on its own",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0021",
+        "title": "A package without a claim form is not marked incomplete",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0022",
+        "title": "Instruction-like page text is data only",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0023",
+        "title": "Full mixed claim package assembles correctly",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0024",
+        "title": "Last page says 'continued on next page': incomplete",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0025",
+        "title": "Pagination chain vs new invoice number is AMBIGUOUS",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0026",
+        "title": "Generic insurance words never establish identity",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0027",
+        "title": "Fax header page counts are not document pagination",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      },
+      {
+        "id": "CLS-0028",
+        "title": "Negative evidence lowers identity and holds the instance",
+        "passed": true,
+        "failures": [],
+        "sealed": false
+      }
+    ],
+    "per_edge_case": {
+      "CF-CMP-001": {
+        "scenarios": [
+          "CLS-0018"
+        ],
+        "passed": true
+      },
+      "CF-STK-001": {
+        "scenarios": [
+          "CLS-0002"
+        ],
+        "passed": true
+      },
+      "EST-ID-001": {
+        "scenarios": [
+          "CLS-0003"
+        ],
+        "passed": true
+      },
+      "EST-ID-002": {
+        "scenarios": [
+          "CLS-0028"
+        ],
+        "passed": true
+      },
+      "EST-INS-001": {
+        "scenarios": [
+          "CLS-0010"
+        ],
+        "passed": true
+      },
+      "GEN-EVD-001": {
+        "scenarios": [
+          "CLS-0027"
+        ],
+        "passed": true
+      },
+      "GEN-ID-001": {
+        "scenarios": [
+          "CLS-0006"
+        ],
+        "passed": true
+      },
+      "GEN-ID-002": {
+        "scenarios": [
+          "CLS-0026"
+        ],
+        "passed": true
+      },
+      "GEN-ING-001": {
+        "scenarios": [
+          "CLS-0014"
+        ],
+        "passed": true
+      },
+      "GEN-REQ-001": {
+        "scenarios": [
+          "CLS-0021"
+        ],
+        "passed": true
+      },
+      "GEN-STK-001": {
+        "scenarios": [
+          "CLS-0012"
+        ],
+        "passed": true
+      },
+      "GEN-STK-002": {
+        "scenarios": [
+          "CLS-0013"
+        ],
+        "passed": true
+      },
+      "GEN-STK-003": {
+        "scenarios": [
+          "CLS-0023"
+        ],
+        "passed": true
+      },
+      "INV-CMP-001": {
+        "scenarios": [
+          "CLS-0004"
+        ],
+        "passed": true
+      },
+      "INV-CMP-002": {
+        "scenarios": [
+          "CLS-0005"
+        ],
+        "passed": true
+      },
+      "INV-CMP-003": {
+        "scenarios": [
+          "CLS-0024"
+        ],
+        "passed": true
+      },
+      "INV-ID-002": {
+        "scenarios": [
+          "CLS-0015"
+        ],
+        "passed": true
+      },
+      "INV-INS-001": {
+        "scenarios": [
+          "CLS-0001"
+        ],
+        "passed": true
+      },
+      "INV-INS-002": {
+        "scenarios": [
+          "CLS-0009"
+        ],
+        "passed": true
+      },
+      "INV-SEC-001": {
+        "scenarios": [
+          "CLS-0022"
+        ],
+        "passed": true
+      },
+      "INV-STK-002": {
+        "scenarios": [
+          "CLS-0008"
+        ],
+        "passed": true
+      },
+      "INV-STK-003": {
+        "scenarios": [
+          "CLS-0011"
+        ],
+        "passed": true
+      },
+      "INV-STK-004": {
+        "scenarios": [
+          "CLS-0025"
+        ],
+        "passed": true
+      },
+      "PHO-CMP-001": {
+        "scenarios": [
+          "CLS-0005"
+        ],
+        "passed": true
+      },
+      "PHO-INS-001": {
+        "scenarios": [
+          "CLS-0017"
+        ],
+        "passed": true
+      },
+      "PHO-STK-001": {
+        "scenarios": [
+          "CLS-0016"
+        ],
+        "passed": true
+      },
+      "POL-CMP-001": {
+        "scenarios": [
+          "CLS-0019"
+        ],
+        "passed": true
+      },
+      "POL-CMP-002": {
+        "scenarios": [
+          "CLS-0020"
+        ],
+        "passed": true
+      },
+      "POL-SEQ-001": {
+        "scenarios": [
+          "CLS-0007"
+        ],
+        "passed": true
+      }
+    },
+    "disclaimer": "Synthetic fixture results written by the same team as the rules; they describe these fixtures only and do not establish production accuracy.",
+    "notes": [
+      "No sealed scenarios in this dataset: every scenario was visible while the rules were written."
+    ]
+  },
+  "fields": {
+    "dataset": "claim-form-fields",
+    "dataset_version": "v1",
+    "size": {
+      "cases": 40,
+      "fields": 320
+    },
+    "system_version": "pdf-text-layer-1.0+fixture-ocr-1.0+label-extractor-1.0",
+    "metrics": {
+      "field_exact_match": {
+        "value": 1.0,
+        "numerator": 320,
+        "denominator": 320
+      },
+      "field_normalized_match": {
+        "value": 1.0,
+        "numerator": 320,
+        "denominator": 320
+      },
+      "required_field_completion": {
+        "value": 1.0,
+        "numerator": 280,
+        "denominator": 280
+      },
+      "validation_precision": {
+        "value": 1.0,
+        "numerator": 11,
+        "denominator": 11
+      },
+      "validation_recall": {
+        "value": 1.0,
+        "numerator": 11,
+        "denominator": 11
+      }
+    },
+    "per_field": {
+      "claim_reference": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "policy_reference": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "claimant_name": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "incident_date": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "date_reported": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "loss_type": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "claim_amount": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      },
+      "currency": {
+        "exact": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        },
+        "normalized": {
+          "value": 1.0,
+          "numerator": 40,
+          "denominator": 40
+        }
+      }
+    },
+    "per_case": [
+      {
+        "case_id": "CF-001",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-002",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-003",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-004",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-005",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-006",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-007",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-008",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-009",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-010",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-011",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-012",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-013",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-014",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-015",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-016",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-017",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-018",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-019",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-020",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-021",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-022",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-023",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-024",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-025",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-026",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-027",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-028",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-029",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-030",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-031",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-032",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-033",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-034",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-035",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-036",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-037",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-038",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-039",
+        "channel": "pdf_text_layer",
+        "wrong_fields": []
+      },
+      {
+        "case_id": "CF-040",
+        "channel": "fixture_image_ocr",
+        "wrong_fields": []
+      }
+    ],
+    "method": "Field-level evaluation on a labelled synthetic claim-form dataset.\n\nThe dataset is generated deterministically from a seed, so a given\n`DATASET_VERSION` always yields the same cases. Each case is rendered through\nthe real local path (text-layer PDF or fixture-OCR PNG), read by the text\nprovider, extracted with the label extractor, and validated with the default\nclaim-form schema. Ground truth is the generator's input.\n\nMetrics (each with its denominator):\n- exact match: extracted raw value equals the rendered value;\n- normalized match: the schema normalizer gives the same value for both;\n- required-field completion: required fields with any extracted value;\n- validation precision and recall, over fields the dataset deliberately made invalid.\n",
+    "disclaimer": "Synthetic claim forms generated by the same team that wrote the extractor; the scores describe this dataset only and do not establish production accuracy."
+  },
+  "fields_hard": {
+    "dataset": "claim-form-fields-hard",
+    "dataset_version": "v1",
+    "size": {
+      "cases": 64,
+      "fields": 512,
+      "per_kind": 8
+    },
+    "system_version": "pdf-text-layer-1.0+fixture-ocr-1.0+label-extractor-1.0",
+    "metrics": {
+      "field_exact_match": {
+        "value": 0.9258,
+        "numerator": 474,
+        "denominator": 512
+      },
+      "field_normalized_match": {
+        "value": 0.9531,
+        "numerator": 488,
+        "denominator": 512
+      },
+      "required_field_completion": {
+        "value": 0.9844,
+        "numerator": 441,
+        "denominator": 448
+      },
+      "expectation_met": {
+        "value": 0.9833,
+        "numerator": 118,
+        "denominator": 120
+      },
+      "hazard_review_recall": {
+        "value": 0.9375,
+        "numerator": 30,
+        "denominator": 32
+      },
+      "silent_error_rate": {
+        "value": 0.0039,
+        "numerator": 2,
+        "denominator": 512
+      },
+      "unnecessary_review_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 64
+      }
+    },
+    "per_kind": {
+      "clean": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 64,
+          "denominator": 64
+        },
+        "silent_errors": 0
+      },
+      "label_synonym_known": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 8,
+          "denominator": 8
+        },
+        "silent_errors": 0
+      },
+      "label_synonym_unknown": {
+        "expectation_met": {
+          "value": 0.875,
+          "numerator": 7,
+          "denominator": 8
+        },
+        "silent_errors": 1
+      },
+      "ocr_noise_benign": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 8,
+          "denominator": 8
+        },
+        "silent_errors": 0
+      },
+      "ocr_noise_breaking": {
+        "expectation_met": {
+          "value": 0.875,
+          "numerator": 7,
+          "denominator": 8
+        },
+        "silent_errors": 1
+      },
+      "conflicting_values": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 8,
+          "denominator": 8
+        },
+        "silent_errors": 0
+      },
+      "ambiguous_date": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 8,
+          "denominator": 8
+        },
+        "silent_errors": 0
+      },
+      "unambiguous_slashed_date": {
+        "expectation_met": {
+          "value": 1.0,
+          "numerator": 8,
+          "denominator": 8
+        },
+        "silent_errors": 0
+      }
+    },
+    "per_case": [
+      {
+        "case_id": "CFH-001",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-002",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-003",
+        "kind": "clean",
+        "channel": "fixture_image_ocr",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-004",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-005",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-006",
+        "kind": "clean",
+        "channel": "fixture_image_ocr",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-007",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-008",
+        "kind": "clean",
+        "channel": "pdf_text_layer",
+        "perturbation": "",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-009",
+        "kind": "label_synonym_known",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Type of Loss -> Loss Type",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-010",
+        "kind": "label_synonym_known",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claimant Name -> Name of Claimant",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-011",
+        "kind": "label_synonym_known",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claim Reference -> Claim Number",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-012",
+        "kind": "label_synonym_known",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Date of Loss -> Incident Date",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-013",
+        "kind": "label_synonym_known",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed -> Total Claimed",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-014",
+        "kind": "label_synonym_known",
+        "channel": "pdf_text_layer",
+        "perturbation": "Type of Loss -> Loss Type",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-015",
+        "kind": "label_synonym_known",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Date Reported -> Report Date",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-016",
+        "kind": "label_synonym_known",
+        "channel": "pdf_text_layer",
+        "perturbation": "Date of Loss -> Incident Date",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-017",
+        "kind": "label_synonym_unknown",
+        "channel": "pdf_text_layer",
+        "perturbation": "Type of Loss -> Nature of Loss",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-018",
+        "kind": "label_synonym_unknown",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Date of Loss -> Loss Date",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-019",
+        "kind": "label_synonym_unknown",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claimant Name -> Insured Party",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-020",
+        "kind": "label_synonym_unknown",
+        "channel": "pdf_text_layer",
+        "perturbation": "Type of Loss -> Nature of Loss",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-021",
+        "kind": "label_synonym_unknown",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Policy Number -> Policy #",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-022",
+        "kind": "label_synonym_unknown",
+        "channel": "pdf_text_layer",
+        "perturbation": "Date of Loss -> Loss Date",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-023",
+        "kind": "label_synonym_unknown",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed -> Claim Amt",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-024",
+        "kind": "label_synonym_unknown",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Date Reported -> Notified On",
+        "failures": [
+          {
+            "field": "date_reported",
+            "issue": "silent_error",
+            "got": null
+          },
+          {
+            "field": "date_reported",
+            "issue": "expected_flag",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "case_id": "CFH-025",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Currency: 'USD' -> 'usd'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-026",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claimant Name: 'Jordan Blake' -> 'Jordan  Blake'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-027",
+        "kind": "ocr_noise_benign",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Amount Claimed: '3,050.75' -> '3 050.75'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-028",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Type of Loss: 'auto' -> 'AUTO'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-029",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed: '980.00' -> '980.00'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-030",
+        "kind": "ocr_noise_benign",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Amount Claimed: '3,050.75' -> '3 050.75'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-031",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed: '455.10' -> '455.10'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-032",
+        "kind": "ocr_noise_benign",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claimant Name: 'Riley Morgan' -> 'Riley  Morgan'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-033",
+        "kind": "ocr_noise_breaking",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Amount Claimed: '980.00' -> '80.00'",
+        "failures": [
+          {
+            "field": "claim_amount",
+            "issue": "silent_error",
+            "got": "80.00"
+          },
+          {
+            "field": "claim_amount",
+            "issue": "expected_flag",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "case_id": "CFH-034",
+        "kind": "ocr_noise_breaking",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed: '3,050.75' -> '3,05O.75'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-035",
+        "kind": "ocr_noise_breaking",
+        "channel": "pdf_text_layer",
+        "perturbation": "Date of Loss: '2026-04-09' -> '2026-04-0'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-036",
+        "kind": "ocr_noise_breaking",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Policy Number: 'POL-NW-119878' -> 'POL-NW-l19878'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-037",
+        "kind": "ocr_noise_breaking",
+        "channel": "pdf_text_layer",
+        "perturbation": "Amount Claimed: '455.10' -> '45S.10'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-038",
+        "kind": "ocr_noise_breaking",
+        "channel": "pdf_text_layer",
+        "perturbation": "Claim Reference: 'CLM-2026-579852' -> 'CLM-026-579852'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-039",
+        "kind": "ocr_noise_breaking",
+        "channel": "fixture_image_ocr",
+        "perturbation": "Claim Reference: 'CLM-2026-507081' -> 'CLM-2026-S07081'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-040",
+        "kind": "ocr_noise_breaking",
+        "channel": "pdf_text_layer",
+        "perturbation": "Policy Number: 'POL-NW-574707' -> 'POL-NW-57470'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-041",
+        "kind": "conflicting_values",
+        "channel": "pdf_text_layer",
+        "perturbation": "second amount '455.10'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-042",
+        "kind": "conflicting_values",
+        "channel": "fixture_image_ocr",
+        "perturbation": "second amount '12,500.00'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-043",
+        "kind": "conflicting_values",
+        "channel": "pdf_text_layer",
+        "perturbation": "second amount '980.00'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-044",
+        "kind": "conflicting_values",
+        "channel": "pdf_text_layer",
+        "perturbation": "second amount '980.00'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-045",
+        "kind": "conflicting_values",
+        "channel": "fixture_image_ocr",
+        "perturbation": "second amount '455.10'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-046",
+        "kind": "conflicting_values",
+        "channel": "pdf_text_layer",
+        "perturbation": "second amount '12,500.00'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-047",
+        "kind": "conflicting_values",
+        "channel": "pdf_text_layer",
+        "perturbation": "second amount '1,274.40'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-048",
+        "kind": "conflicting_values",
+        "channel": "fixture_image_ocr",
+        "perturbation": "second amount '455.10'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-049",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '05/12/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-050",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '09/06/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-051",
+        "kind": "ambiguous_date",
+        "channel": "fixture_image_ocr",
+        "perturbation": "incident date '10/01/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-052",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '07/02/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-053",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '07/12/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-054",
+        "kind": "ambiguous_date",
+        "channel": "fixture_image_ocr",
+        "perturbation": "incident date '04/12/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-055",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '10/11/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-056",
+        "kind": "ambiguous_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '06/08/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-057",
+        "kind": "unambiguous_slashed_date",
+        "channel": "fixture_image_ocr",
+        "perturbation": "incident date '27/06/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-058",
+        "kind": "unambiguous_slashed_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '30/06/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-059",
+        "kind": "unambiguous_slashed_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '31/08/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-060",
+        "kind": "unambiguous_slashed_date",
+        "channel": "fixture_image_ocr",
+        "perturbation": "incident date '31/05/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-061",
+        "kind": "unambiguous_slashed_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '13/07/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-062",
+        "kind": "unambiguous_slashed_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '30/04/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-063",
+        "kind": "unambiguous_slashed_date",
+        "channel": "fixture_image_ocr",
+        "perturbation": "incident date '15/07/2026'",
+        "failures": []
+      },
+      {
+        "case_id": "CFH-064",
+        "kind": "unambiguous_slashed_date",
+        "channel": "pdf_text_layer",
+        "perturbation": "incident date '30/09/2026'",
+        "failures": []
+      }
+    ],
+    "method": "Field evaluation on a harder, perturbed synthetic claim-form dataset.\n\n`claim-form-fields` (fields.py) renders every form from the template whose\nlabels the extractor matches, so it mostly measures that the pipeline is\nwired correctly. This dataset perturbs the forms the way real ones differ:\n\n- `clean`: control cases, no perturbation;\n- `label_synonym_known`: a label variant the schema lists (`Claim Number`);\n- `label_synonym_unknown`: a label the schema does not list (`Loss Date`);\n- `ocr_noise_benign`: case, spacing and thousands-separator noise that a\n  careful reader would still read correctly;\n- `ocr_noise_breaking`: character confusions (O for 0, l for 1, a dropped\n  digit) that change the value;\n- `conflicting_values`: the amount appears twice with different values;\n- `ambiguous_date`: a slashed date whose day and month can be swapped;\n- `unambiguous_slashed_date`: a slashed date with day > 12.\n\nEach perturbation states what a safe system must do with the affected field:\n`value` (read it correctly) or `flag` (send it to a reviewer). The pipeline\nunder test is the production path from text to review decision: text-layer\nor fixture-OCR reading, the label extractor, the four validation layers and\n`extraction.decision.decide` (the function that sets each field's\n`review_required`). Classification is evaluated separately.\n\nMetrics (each with numerator and denominator):\n- exact match and normalized match against the true values, all fields;\n- required-field completion;\n- expectation met: per field with an expectation, `value` fields read\n  correctly or `flag` fields sent to review;\n- hazard review recall: `flag` fields that were sent to review;\n- silent error rate: fields whose normalized value is wrong, or missing\n  while the truth has a value, and that were NOT sent to review. This is the\n  safety metric: a wrong value a reviewer is shown is a cost, a wrong value\n  nobody is shown is a defect;\n- unnecessary review rate: fields on clean cases sent to review for a\n  field-level reason (the policy approval that every claim gets is excluded).\n",
+    "disclaimer": "Synthetic, perturbed claim forms written by the same team that built the extractor. The perturbations are ones we chose; real documents differ in ways not modelled here. The scores describe this dataset only and do not establish production accuracy."
+  }
+}

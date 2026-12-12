@@ -1,0 +1,28 @@
+id: CLS-0007
+title: Out-of-order police report pages form one instance
+covers:
+- POL-SEQ-001
+description: Received 2,1,3 of 3. Source order is reported as received, never reordered.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: CONTINUE
+    2->3: CONTINUE
+  instances:
+  - pages:
+    - 1
+    - 2
+    - 3
+    type: police_report
+    completeness: COMPLETE
+    sequence_findings:
+    - out_of_order
+    sequence_findings_absent:
+    - missing
+  anomalies_include:
+  - out_of_order_pages
+  holds: []

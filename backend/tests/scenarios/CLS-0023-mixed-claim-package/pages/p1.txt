@@ -1,0 +1,12 @@
+NORTHWIND MUTUAL INSURANCE (synthetic)
+PROPERTY AND AUTO CLAIM FORM
+Form NWM-CF-100 Rev. 2026-01
+Claim Number: CLM-2026-004821
+Policy Number: POL-77-1234567
+Section 1 - Claimant Information
+Name: Sample Claimant (synthetic)
+Phone: 555-0100
+Section 2 - Policy Details
+Coverage: Auto collision
+Deductible: 500.00
+Page 1 of 2

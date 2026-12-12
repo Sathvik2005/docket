@@ -1,0 +1,26 @@
+id: CLS-0025
+title: Pagination chain vs new invoice number is AMBIGUOUS
+covers:
+- INV-STK-004
+description: 'Identity is HIGH on both pages while the boundary is AMBIGUOUS: grades are independent.'
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: AMBIGUOUS
+  holds:
+  - - 1
+  - - 2
+  instances:
+  - pages:
+    - 1
+    grades:
+      identity: HIGH
+      boundary: LOW
+  - pages:
+    - 2
+    grades:
+      identity: HIGH
+      boundary: LOW

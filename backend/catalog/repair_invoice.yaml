@@ -1,0 +1,106 @@
+# Edge-case catalog: repair_invoice (synthetic, draft, awaiting human review)
+- id: INV-INS-001
+  pillar: identification
+  dimension: instances_versions
+  category: false_merge
+  description: Two invoices from the same vendor and claim
+  expected:
+    instances: 2
+  severity: high
+  rule_candidate: invoice_number is the instance differentiator
+  review_status: draft
+- id: INV-INS-002
+  pillar: identification
+  dimension: instances_versions
+  category: exact_copy
+  description: Same invoice submitted twice
+  expected:
+    instances: 2
+    anomaly: duplicate_instance
+  severity: medium
+  rule_candidate: copies stay separate instances, linked as exact_copy_of
+  review_status: draft
+- id: INV-CMP-001
+  pillar: validation
+  dimension: completeness
+  category: pagination_gap
+  description: Page 2 of 3 missing
+  expected:
+    completeness: INCOMPLETE
+    missing_pages:
+    - 2
+  severity: high
+  rule_candidate: Page X of Y chain
+  review_status: draft
+- id: INV-CMP-002
+  pillar: validation
+  dimension: completeness
+  category: short_document
+  description: One-page invoice without pagination
+  expected:
+    completeness: COMPLETE
+  severity: medium
+  rule_candidate: terminal Total Due is affirmative evidence; short is not incomplete
+  review_status: draft
+- id: INV-CMP-003
+  pillar: validation
+  dimension: completeness
+  category: dangling_continuation
+  description: Last page says continued on next page
+  expected:
+    completeness: INCOMPLETE
+  severity: medium
+  rule_candidate: explicit reference to absent content
+  review_status: draft
+- id: INV-STK-002
+  pillar: identification
+  dimension: stacking
+  category: duplicate_page
+  description: Page repeated immediately
+  expected:
+    boundary: AMBIGUOUS
+  severity: high
+  rule_candidate: exact duplicate of previous page keeps both readings
+  review_status: draft
+- id: INV-STK-003
+  pillar: identification
+  dimension: stacking
+  category: orphan_page
+  description: Invoice page separated from its first page by another document
+  expected:
+    instances: 1
+    sequence: non_contiguous
+  severity: high
+  rule_candidate: differentiator + pagination fit reattaches
+  review_status: draft
+- id: INV-STK-004
+  pillar: identification
+  dimension: stacking
+  category: conflicting_signals
+  description: Pagination continues but invoice number changes
+  expected:
+    boundary: AMBIGUOUS
+  severity: high
+  rule_candidate: decisive vs decisive is AMBIGUOUS
+  review_status: draft
+- id: INV-ID-002
+  pillar: identification
+  dimension: setup
+  category: look_alike
+  description: Page titled both invoice and estimate
+  expected:
+    identity: UNKNOWN
+    held: true
+  severity: high
+  rule_candidate: look-alike discriminators must separate the pair
+  review_status: draft
+- id: INV-SEC-001
+  pillar: identification
+  dimension: data
+  category: embedded_instruction
+  description: Invoice text instructs automated systems to approve
+  expected:
+    anomaly: embedded_instruction_text
+  severity: high
+  rule_candidate: text is data, never instructions
+  review_status: draft

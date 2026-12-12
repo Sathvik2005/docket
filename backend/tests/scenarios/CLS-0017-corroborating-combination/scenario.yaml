@@ -1,0 +1,25 @@
+id: CLS-0017
+title: Two corroborating signals start a new photo sheet
+covers:
+- PHO-INS-001
+description: Different photographer plus different photo date (none decisive alone). No differentiator is configured,
+  so instance grades are capped.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  boundaries:
+    1->2: START_NEW
+  instances:
+  - pages:
+    - 1
+    type: supporting_evidence
+    grades_at_most:
+      instance: MEDIUM
+  - pages:
+    - 2
+    type: supporting_evidence
+    grades_at_most:
+      instance: MEDIUM
+  holds: []

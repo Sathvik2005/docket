@@ -1,0 +1,34 @@
+# Edge-case catalog: police_report (synthetic, draft, awaiting human review)
+- id: POL-SEQ-001
+  pillar: identification
+  dimension: stacking
+  category: out_of_order
+  description: Pages received 2, 1, 3 of 3
+  expected:
+    instances: 1
+    sequence: out_of_order
+  severity: medium
+  rule_candidate: report_number + pagination reattach; source order never changed
+  review_status: draft
+- id: POL-CMP-001
+  pillar: validation
+  dimension: completeness
+  category: excerpt
+  description: Fragment starting with continued from previous page
+  expected:
+    completeness: PARTIAL_EXCERPT
+  severity: medium
+  rule_candidate: begins mid-document, scope unknown
+  review_status: draft
+- id: POL-CMP-002
+  pillar: validation
+  dimension: completeness
+  category: per_instance
+  description: Two reports, one complete and one with a gap
+  expected:
+    completeness:
+    - COMPLETE
+    - INCOMPLETE
+  severity: high
+  rule_candidate: completeness is never blended across instances
+  review_status: draft

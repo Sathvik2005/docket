@@ -1,0 +1,29 @@
+id: CLS-0001
+title: Two invoices from the same vendor must not merge
+covers:
+- INV-INS-001
+description: Same vendor, same claim reference; different invoice numbers and a pagination restart.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: CONTINUE
+    2->3: START_NEW
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: repair_invoice
+    completeness: COMPLETE
+    held: false
+  - pages:
+    - 3
+    type: repair_invoice
+    completeness: COMPLETE
+    held: false
+  holds: []
+  anomalies_include:
+  - false_merge_risk_avoided

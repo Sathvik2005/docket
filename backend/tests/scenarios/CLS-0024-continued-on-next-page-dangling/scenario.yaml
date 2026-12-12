@@ -1,0 +1,19 @@
+id: CLS-0024
+title: 'Last page says ''continued on next page'': incomplete'
+covers:
+- INV-CMP-003
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    type: claim_form
+  - pages:
+    - 2
+    type: repair_invoice
+    completeness: INCOMPLETE
+  anomalies_include:
+  - reference_to_absent_content

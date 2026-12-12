@@ -1,0 +1,31 @@
+id: CLS-0008
+title: Exact duplicate of the previous page is AMBIGUOUS
+covers:
+- INV-STK-002
+description: Either a duplicated page inside one invoice or a second partial copy; both readings are kept.
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+  - p3.txt
+expected:
+  boundaries:
+    1->2: AMBIGUOUS
+    2->3: CONTINUE
+  instances:
+  - pages:
+    - 1
+    state: AMBIGUOUS
+    held: true
+  - pages:
+    - 2
+    - 3
+    state: AMBIGUOUS
+    held: true
+  holds:
+  - - 1
+  - - 2
+    - 3
+  anomalies_include:
+  - ambiguous_boundary
+  - ambiguous_instance

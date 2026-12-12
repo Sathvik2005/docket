@@ -1,0 +1,31 @@
+# Knowledge Profile: identity document placeholder. Synthetic stand-in only;
+# no real identity document layout or data is modelled.
+type: identity_placeholder
+version: 2026.10.1
+display_name: Identity Document (Placeholder)
+family: identity
+criticality: standard
+definition: Synthetic placeholder standing in for a claimant identity document.
+issuer: fictional issuing authority
+typical_page_count: "1"
+identity:
+  strong:
+    - {id: title, pattern: '\bidentity\s+document\b', zone: title}
+    - {id: id_number, pattern: '^\s*ID\s+Number\s*:', zone: any}
+  supporting:
+    - {id: issued_by, pattern: '\bIssued\s+By\b'}
+    - {id: not_real, pattern: 'not\s+a\s+real\s+identity\s+document'}
+fields:
+  id_number: {pattern: '^\s*ID\s+Number\s*:\s*([A-Z0-9][A-Z0-9-]{3,})'}
+boundary:
+  start_signals:
+    - {id: id_number_change, field: id_number, strength: decisive}
+instance:
+  differentiators: [id_number]
+completeness:
+  mandatory_sections:
+    - {id: id_number, pattern: '^\s*ID\s+Number\s*:'}
+    - {id: issued_by, pattern: '\bIssued\s+By\b'}
+key_fields:
+  - {name: id_number, type: id, required: true}
+version_rule: latest_wins

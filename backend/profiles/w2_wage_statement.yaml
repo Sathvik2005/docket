@@ -1,0 +1,32 @@
+# Knowledge Profile: IRS Form W-2 wage and tax statement (synthetic).
+type: w2_wage_statement
+version: 2026.11.1
+display_name: W-2 Wage and Tax Statement
+family: income
+criticality: standard
+definition: Annual wage and tax statement issued by an employer.
+issuer: employer
+variants: [copy_b, copy_c]
+typical_page_count: 1-2
+identity:
+  strong:
+    - {id: title, pattern: '\b(?:form\s+w-?2|wage\s+and\s+tax\s+statement)\b', zone: title}
+  supporting:
+    - {id: ein, pattern: '\bEmployer\s+EIN\b'}
+    - {id: box1, pattern: '\bWages,\s+tips,\s+other\s+compensation\b'}
+    - {id: box2, pattern: '\bFederal\s+income\s+tax\s+withheld\b'}
+fields:
+  tax_year: {pattern: '\bTax\s+Year\s*:\s*(\d{4})', identifier: false}
+boundary:
+  start_signals:
+    - {id: year_change, field: tax_year, strength: decisive}
+instance:
+  differentiators: [tax_year]
+completeness:
+  terminal:
+    - {id: box2, pattern: '\bFederal\s+income\s+tax\s+withheld\b'}
+key_fields:
+  - {name: wages_box1, type: money, required: true}
+  - {name: tax_year, type: integer, required: true}
+version_rule: latest_wins
+cross_family_links: [pay_stub]

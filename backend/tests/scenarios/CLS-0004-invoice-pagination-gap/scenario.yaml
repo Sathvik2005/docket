@@ -1,0 +1,22 @@
+id: CLS-0004
+title: Invoice with a pagination gap is incomplete and still an invoice
+covers:
+- INV-CMP-001
+input:
+  pages:
+  - p1.txt
+  - p2.txt
+expected:
+  instances:
+  - pages:
+    - 1
+    - 2
+    type: repair_invoice
+    completeness: INCOMPLETE
+    missing_pages:
+    - 2
+    sequence_findings:
+    - missing
+  anomalies_include:
+  - pagination_gap
+  holds: []

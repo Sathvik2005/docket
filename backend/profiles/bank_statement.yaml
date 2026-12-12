@@ -1,0 +1,32 @@
+# Knowledge Profile: depository account statement (synthetic).
+type: bank_statement
+version: 2026.11.1
+display_name: Bank Statement
+family: assets
+criticality: standard
+definition: Periodic statement for a deposit account.
+issuer: depository institution
+variants: [checking, savings]
+typical_page_count: 1-6
+identity:
+  strong:
+    - {id: title, pattern: '\b(?:bank|account)\s+statement\b', zone: title}
+  supporting:
+    - {id: beginning, pattern: '\bBeginning\s+Balance\b'}
+    - {id: ending, pattern: '\bEnding\s+Balance\b'}
+    - {id: period, pattern: '\bStatement\s+Period\b'}
+fields:
+  statement_period_start: {pattern: '\bStatement\s+Period\s+Start\s*:\s*(\d{4}-\d{2}-\d{2})', identifier: false}
+boundary:
+  start_signals:
+    - {id: period_change, field: statement_period_start, strength: decisive}
+instance:
+  differentiators: [statement_period_start]
+completeness:
+  terminal:
+    - {id: ending, pattern: '\bEnding\s+Balance\b'}
+  pagination: '\bpage\s+(\d{1,3})\s+of\s+(\d{1,3})\b'
+key_fields:
+  - {name: ending_balance, type: money, required: true}
+version_rule: latest_wins
+cross_family_links: [pay_stub]

@@ -1,0 +1,47 @@
+# Knowledge Profile: insurer claim form (synthetic Northwind Mutual layout).
+type: claim_form
+version: 2026.10.1
+display_name: Claim Form
+family: claim_intake            # context only, never used for grouping
+criticality: critical           # held on any identity / boundary / instance doubt
+definition: Insurer claim form completed by the claimant or broker to open a claim.
+issuer: insurance carrier
+variants: [property_auto]
+typical_page_count: 1-3
+identity:
+  strong:
+    - {id: title, pattern: '\bclaim\s+form\b', zone: title}
+    - {id: form_number, pattern: '\bForm\s+NWM-CF-\d+', zone: any}
+  supporting:
+    - {id: section_claimant, pattern: 'Section\s+1\s*[-–]\s*Claimant'}
+    - {id: section_policy, pattern: 'Section\s+2\s*[-–]\s*Policy'}
+    - {id: section_loss, pattern: 'Loss\s+Description'}
+    - {id: declaration, pattern: 'Declaration\s+and\s+Signature'}
+  negative:
+    - {id: invoice_title, pattern: '^\s*(?:repair\s+)?invoice\b', zone: title}
+    - {id: estimate_title, pattern: '^\s*(?:repair\s+)?estimate\b', zone: title}
+fields:
+  form_version: {pattern: 'Form\s+NWM-CF-\d+\s+Rev\.?\s*([0-9-]{4,10})', identifier: false}
+boundary:
+  start_signals:
+    - {id: claim_number_change, field: claim_number, strength: decisive}
+    - {id: form_version_change, field: form_version, strength: corroborating}
+instance:
+  differentiators: [claim_number]
+  corroborating: [policy_number]
+completeness:
+  terminal:
+    - {id: end_of_form, pattern: '\bend\s+of\s+form\b'}
+  mandatory_sections:
+    - {id: section_1_claimant, pattern: 'Section\s+1\s*[-–]\s*Claimant'}
+    - {id: section_2_policy, pattern: 'Section\s+2\s*[-–]\s*Policy'}
+    - {id: section_3_loss, pattern: 'Section\s+3\s*[-–]\s*Loss'}
+    - {id: section_4_declaration, pattern: 'Section\s+4\s*[-–]\s*Declaration'}
+  pagination: '\bpage\s+(\d{1,3})\s+of\s+(\d{1,3})\b'
+key_fields:
+  - {name: claim_number, type: id, required: true}
+  - {name: policy_number, type: id, required: true}
+  - {name: incident_date, type: date, required: true}
+  - {name: claim_amount, type: money, required: false, cross_check_with: [repair_invoice.total_due]}
+version_rule: latest_wins
+cross_family_links: [repair_invoice, repair_estimate, police_report]
