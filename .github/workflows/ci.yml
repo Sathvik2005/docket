@@ -8,11 +8,6 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     services:
-      postgres:
-        image: postgres:16-alpine
-        env: {POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres}
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -22,6 +17,10 @@ jobs:
       DOCKET_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      # Postgres runs here, not as a service, so max_connections can be raised for the suite.
+      - run: |
+          docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16-alpine -c max_connections=500
+          until docker exec pg pg_isready -U postgres; do sleep 1; done
       - uses: astral-sh/setup-uv@v6
         with: {version: "0.11.32"}
       - run: uv sync --frozen

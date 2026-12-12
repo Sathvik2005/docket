@@ -13,6 +13,7 @@ so the reference cannot drift from the code.
 
 import argparse
 import ast
+import difflib
 import inspect
 import io
 import json
@@ -347,6 +348,14 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if args.check:
             stale.append(str(path.relative_to(ROOT)))
+            diff = difflib.unified_diff(
+                (current or "").splitlines(),
+                content.splitlines(),
+                "committed",
+                "generated",
+                lineterm="",
+            )
+            print("\n".join(list(diff)[:40]))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")

@@ -94,8 +94,12 @@ def upgrade() -> None:
         sa.Column("valid_to", sa.DateTime(timezone=True), nullable=True),
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
     )
-    op.create_index("ix_entity_relationships_from", "entity_relationships", ["from_entity_id"])
-    op.create_index("ix_entity_relationships_to", "entity_relationships", ["to_entity_id"])
+    op.create_index(
+        "ix_entity_relationships_from_entity_id", "entity_relationships", ["from_entity_id"]
+    )
+    op.create_index(
+        "ix_entity_relationships_to_entity_id", "entity_relationships", ["to_entity_id"]
+    )
     op.add_column(
         "loan_participants",
         sa.Column("entity_id", sa.Uuid(), sa.ForeignKey("entities.id"), nullable=True),
