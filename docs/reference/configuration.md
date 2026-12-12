@@ -21,6 +21,7 @@ All configuration comes from environment variables (or a git-ignored `.env`). `.
 | `DOCKET_DUPLICATE_WINDOW_DAYS` | `30` | ≥0 | Identical content within this window is flagged as a possible duplicate, never merged. |
 | `DOCKET_JOB_LEASE_S` | `60` | ≥5 | Worker lease on a processing job; renewed between pipeline stages. |
 | `DOCKET_WORKER_POLL_INTERVAL_S` | `2.0` | >0 | How often idle workers poll when no Redis wake-up arrives. |
+| `DOCKET_SCHEDULER_INTERVAL_S` | `3600` | ≥0 | Seconds between scheduled maintenance runs (reconciliation, orphan sweep, payload purge). 0 disables the scheduler. |
 | `DOCKET_PROCESSING_MAX_ATTEMPTS` | `3` | ≥1, ≤20 | Attempts per processing or inbound job before it is dead-lettered. |
 | `DOCKET_RETRY_BASE_S` | `2.0` | >0 | Exponential backoff base for job retries (full jitter). |
 | `DOCKET_RETRY_CAP_S` | `300.0` | >0 | Longest wait between job retries. |

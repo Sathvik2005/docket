@@ -13,3 +13,6 @@ coverage/
 *.db
 *.db-shm
 *.db-wal
+.api.log
+.worker.log
+.web.log

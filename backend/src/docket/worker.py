@@ -28,6 +28,7 @@ from docket.integrations import handler as inbound_handler
 from docket.jobs import queue
 from docket.operations import reconcile
 from docket.processing import handler as processing_handler
+from docket.scheduler import Scheduler
 from docket.storage.base import Storage
 from docket.storage.deps import storage_from_settings
 
@@ -105,6 +106,7 @@ def main() -> None:
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
     sessions, storage = get_sessionmaker(), storage_from_settings()
     stopping = False
+    scheduler = Scheduler(0 if args.once else settings.scheduler_interval_s)
 
     def _stop(_sig: int, _frame: FrameType | None) -> None:
         nonlocal stopping
@@ -114,6 +116,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, _stop)
     log.info("worker_started", extra={"worker_id": worker_id, "queues": queues})
     while not stopping:
+        scheduler.run_if_due(sessions, storage, settings)
         did_work = False
         for q in queues:
             while not stopping and run_one(q, worker_id, sessions, storage, settings):

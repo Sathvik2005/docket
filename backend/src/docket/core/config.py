@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     job_lease_s: int = Field(default=60, ge=5)
     # How often idle workers poll when no Redis wake-up arrives.
     worker_poll_interval_s: float = Field(default=2.0, gt=0)
+    # Seconds between scheduled maintenance runs (reconciliation, orphan sweep, payload purge).
+    # 0 disables the scheduler.
+    scheduler_interval_s: int = Field(default=3600, ge=0)
     # Attempts per processing or inbound job before it is dead-lettered.
     processing_max_attempts: int = Field(default=3, ge=1, le=20)
     # Exponential backoff base for job retries (full jitter).
