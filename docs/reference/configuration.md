@@ -47,6 +47,12 @@ All configuration comes from environment variables (or a git-ignored `.env`). `.
 | `DOCKET_RECONCILIATION_STUCK_AFTER_S` | `900` | ≥1 | A due delivery or queued job older than this is reported as stuck. |
 | `DOCKET_RECONCILIATION_OUTBOX_GRACE_S` | `60` | ≥0 | An outbox message unpublished for longer than this is reported. |
 | `DOCKET_AUTH_MODE` | `local` |  | local issues dev tokens (local/test only); disabled refuses every token. |
+| `DOCKET_OIDC_ISSUER` | `unset` |  | OIDC (auth_mode=oidc): bearer JWTs from your identity provider are verified against its JWKS. Users must already exist in Docket; roles come from Docket, not from the token. |
+| `DOCKET_OIDC_AUDIENCE` | `unset` |  |  |
+| `DOCKET_OIDC_JWKS_URL` | `unset` |  |  |
+| `DOCKET_OIDC_EMAIL_CLAIM` | `email` |  |  |
+| `DOCKET_OIDC_TENANT_CLAIM` | `tenant` |  | Claim holding the tenant slug; or pin every token to one tenant with oidc_default_tenant. |
+| `DOCKET_OIDC_DEFAULT_TENANT` | `unset` |  |  |
 | `DOCKET_AUTH_SECRET` | `required` | min length 32 | Signs local development tokens. Must be supplied via the environment; no default. |
 | `DOCKET_AUTH_TOKEN_TTL_S` | `3600` | ≥60, ≤86400 | Lifetime of local development tokens. |
 | `DOCKET_CORS_ORIGINS` | `http://localhost:5173` |  | Comma-separated or a JSON list, so it survives shells that strip quotes from .env files. |

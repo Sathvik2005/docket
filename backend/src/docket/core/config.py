@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -103,7 +103,16 @@ class Settings(BaseSettings):
     reconciliation_outbox_grace_s: int = Field(default=60, ge=0)
 
     # local issues dev tokens (local/test only); disabled refuses every token.
-    auth_mode: Literal["local", "disabled"] = "local"
+    auth_mode: Literal["local", "oidc", "disabled"] = "local"
+    # OIDC (auth_mode=oidc): bearer JWTs from your identity provider are verified against its
+    # JWKS. Users must already exist in Docket; roles come from Docket, not from the token.
+    oidc_issuer: str | None = None
+    oidc_audience: str | None = None
+    oidc_jwks_url: str | None = None
+    oidc_email_claim: str = "email"
+    # Claim holding the tenant slug; or pin every token to one tenant with oidc_default_tenant.
+    oidc_tenant_claim: str = "tenant"
+    oidc_default_tenant: str | None = None
     # Signs local development tokens. Must be supplied via the environment; no default.
     auth_secret: SecretStr = Field(min_length=32)
     # Lifetime of local development tokens.
@@ -123,6 +132,17 @@ class Settings(BaseSettings):
                 else [o.strip() for o in v.split(",") if o.strip()]
             )
         return v
+
+    @model_validator(mode="after")
+    def _require_oidc_settings(self) -> "Settings":
+        if self.auth_mode == "oidc" and not (
+            self.oidc_issuer and self.oidc_audience and self.oidc_jwks_url
+        ):
+            raise ValueError(
+                "auth_mode=oidc needs DOCKET_OIDC_ISSUER, DOCKET_OIDC_AUDIENCE and "
+                "DOCKET_OIDC_JWKS_URL"
+            )
+        return self
 
     @field_validator("auth_secret")
     @classmethod

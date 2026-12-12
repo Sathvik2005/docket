@@ -11,8 +11,8 @@ from docket.audit.service import Actor, record_independent
 from docket.core.config import Settings, get_settings
 from docket.core.db import get_session
 from docket.core.errors import AppError
-from docket.identity import tokens
-from docket.identity.models import Role, RolePermission, User, UserRole
+from docket.identity import oidc, tokens
+from docket.identity.models import Role, RolePermission, Tenant, User, UserRole
 from docket.identity.permissions import Permission
 
 
@@ -62,11 +62,25 @@ def get_principal(
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise _unauthorized()
-    try:
-        user_id = tokens.verify(token, settings.auth_secret.get_secret_value())
-    except tokens.InvalidToken as exc:
-        raise _unauthorized() from exc
-    user = session.get(User, user_id)
+    if settings.auth_mode == "oidc":
+        try:
+            identity = oidc.verify(token, settings)
+        except oidc.InvalidOidcToken as exc:
+            raise _unauthorized() from exc
+        query = select(User).where(User.email == identity.email)
+        if identity.tenant_slug:
+            query = query.join(Tenant, Tenant.id == User.tenant_id).where(
+                Tenant.slug == identity.tenant_slug
+            )
+        users = session.scalars(query.limit(2)).all()
+        # An email shared by several tenants needs the tenant claim; never guess.
+        user = users[0] if len(users) == 1 else None
+    else:
+        try:
+            user_id = tokens.verify(token, settings.auth_secret.get_secret_value())
+        except tokens.InvalidToken as exc:
+            raise _unauthorized() from exc
+        user = session.get(User, user_id)
     if user is None or not user.is_active:
         raise _unauthorized()
     roles, permissions = load_grants(session, user.id)
